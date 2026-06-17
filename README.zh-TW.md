@@ -59,7 +59,7 @@ agy plugin install ./FableAGY
 如果只想輕量檢查，可以這樣寫：
 
 ```text
-@agy-fable5 快速 review 一下。
+使用 agy-fable5 技能快速 review 一下。
 不要建立 goal ledger。只確認關鍵證據，並只回報 actionable finding。
 ```
 
@@ -102,14 +102,14 @@ agy plugin install ./FableAGY
 嚴格模式：
 
 ```text
-@agy-fable5 嚴格執行。
+使用 agy-fable5 技能。嚴格執行。
 使用 goal ledger，記錄所有 review finding，在測試和 findings gate 通過前不要說完成。
 ```
 
 只分析：
 
 ```text
-@agy-fable5 只分析。
+使用 agy-fable5 技能。只分析。
 不要修改檔案。用帶有檔案和行號的 finding 回報問題。
 ```
 
@@ -267,15 +267,15 @@ skills/agy-fable5/references/provider-bridge.md
 python3 -m unittest discover -s tests -v
 ```
 
-## 來源說明
+## 緣起與定位
 
-這是 Antigravity-native 改編，靈感來自：
+FableAGY 的靈感與核心思想推導自 Claude Code 最新 **Fable 5** 模型的系統行為準則（System Guidelines）。
 
-- `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
-- `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
-- `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
-
-它會轉述並適配工作流程概念，而不是重現原始 prompt 或文件。
+*   **從「聲明式提示詞」到「命令式工具鏈」**：在原始形態中，Fable 5 是作為 *聲明式的系統提示詞* 來引導 Claude 的上下文思維邏輯。FableAGY 則在 Antigravity 生態中將這些抽象的「大腦思維習慣」具象化翻譯為了**“命令式的本地執行機制”**。通過在本地工作區引入持久化的 JSON 狀態庫（`goals.json` 和 `findings.json`）及一套命令行工具，FableAGY 實現了將“自然語言下的軟性品控指令”強行落地為“由本地文件和門禁系統卡口攔截的硬性流程約束”。
+*   **借鑑與適配**：本項目借鑑並適配了以下開源社區的探索與工作流思想：
+    - `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
+    - `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
+    - `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
 
 ## 認可
 

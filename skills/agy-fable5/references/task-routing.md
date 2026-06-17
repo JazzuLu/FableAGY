@@ -1,6 +1,25 @@
-# Task Routing
+# Task Routing & Ecosystem Positioning
 
-This reference adapts the useful procedural ideas from `fablize` and `value-for-fable` to Antigravity. Apply the smallest discipline that matches the task. Do not inject every rule into every turn.
+This reference adapts the useful procedural ideas from `fablize` and `value-for-fable` to Antigravity, and defines FableAGY's execution positioning and native dual-layer workflow.
+
+## FableAGY Native Dual-Layer Workflow
+
+FableAGY divides task execution into two distinct layers to minimize human interaction friction while enforcing maximum quality control:
+
+1. **Human-Facing Layer ("Set-and-Forget")**:
+   - The user writes simple, high-level natural language commands. E.g., *"Use the agy-fable5 skill to migrate the config module and make sure tests pass."*
+   - The user does not need to run CLI commands or manage states manually. The user only reviews milestone reports and resolved findings lists presented by the AI.
+
+2. **AI-Facing Layer ("Autonomous Gatekeeping")**:
+   - Upon receiving the command, the AI evaluates the task complexity (Simple vs Complex Mode).
+   - If Complex, the AI automatically initializes the goals ledger (`agy-goals create`), works through subgoals, performs code self-reviews, registers any defects as findings (`agy-findings add --goal G00X`), and enforces findings gate clearance before final delivery.
+
+## Ecosystem Cooperation
+
+FableAGY is completely independent of GStack and Superpowers, but runs cooperatively with them:
+
+*   **Cooperating with GStack**: GStack manages the macro-level team roles and stage transitions (Think, Plan, Build, Review, Test, Ship). When GStack enters the `Build` or `Review` phases, FableAGY operates on the micro-level to track goal-level checkpoint evidence and enforce findings gates, acting as the local quality gatekeeper.
+*   **Cooperating with Superpowers**: Superpowers focuses on Micro coding discipline (e.g. TDD testing loops). FableAGY provides the local stateful databases (`.agy-fable5/`) to persist findings and goals across terminal sessions, acting as the stateful engine beneath the Superpowers discipline.
 
 ## Routing Table
 

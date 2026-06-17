@@ -50,7 +50,7 @@ agy plugin install ./FableAGY
 Restart Antigravity, then ask for the skill in your prompt:
 
 ```text
-@agy-fable5 Use this skill to implement the change.
+Use the agy-fable5 skill to implement the change.
 Create a goal ledger if the work has multiple steps.
 Track findings before final completion.
 Run the project tests before saying it is done.
@@ -59,13 +59,13 @@ Run the project tests before saying it is done.
 For a lighter pass:
 
 ```text
-@agy-fable5 Review this quickly.
+Use the agy-fable5 skill to review this quickly.
 Do not create a goal ledger. Check the key evidence and report only actionable findings.
 ```
 
 ## What Changes In Antigravity
 
-When you invoke `@agy-fable5`, Antigravity reads the skill and applies a stricter workflow:
+When you invoke the `agy-fable5` skill, Antigravity reads the skill and applies a stricter workflow:
 
 1. Classify the task before acting.
 2. Inspect the workspace, files, tools, or cited sources.
@@ -102,21 +102,21 @@ The user controls the skill through the prompt. Be explicit about scope, strictn
 Strict mode:
 
 ```text
-@agy-fable5 Run this strictly.
+Use the agy-fable5 skill. Run this strictly.
 Use a goal ledger, record any review findings, and do not finish until tests and findings gate pass.
 ```
 
 Analysis only:
 
 ```text
-@agy-fable5 Analyze only.
+Use the agy-fable5 skill. Analyze only.
 Do not edit files. Give findings with file and line references.
 ```
 
 Implementation with limits:
 
 ```text
-@agy-fable5 Implement the fix.
+Use the agy-fable5 skill to implement the fix.
 Do not commit, push, or delete branches.
 Run unit tests and report any residual risk.
 ```
@@ -124,7 +124,7 @@ Run unit tests and report any residual risk.
 Debugging:
 
 ```text
-@agy-fable5 Debug this failure.
+Use the agy-fable5 skill to debug this failure.
 Reproduce it first, keep multiple hypotheses, gather disconfirming evidence, then fix and verify.
 ```
 
@@ -283,15 +283,15 @@ FableAGY (`agy-fable5`), GStack, and Superpowers Skills serve different layers i
 * **Findings-Driven Quality Checks**: TDD is often too high-friction for AI writing, configuration, or legacy refactoring. FableAGY blocks checkpoints based on explicit review findings, providing a pragmatical QA gate for any type of task.
 * **Multi-Turn Durability**: Preserves goal progress and findings across terminal restarts or agent session context limits.
 
-## Source Notes
+## Origin & Positioning
 
-This is an Antigravity-native adaptation inspired by:
+FableAGY is derived from and inspired by the system behavior guidelines of Claude Code's **Fable 5** model. 
 
-- `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
-- `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
-- `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
-
-It paraphrases and adapts workflow ideas instead of reproducing source prompts or documentation.
+*   **From Abstract Prompting to Executable Tools**: In its original form, Fable 5 is a *declarative system prompt* designed to guide Claude's contextual thinking. FableAGY translates these abstract mental guidelines into an *imperative execution mechanism* inside the Antigravity ecosystem. By using local ledger databases (`goals.json` and `findings.json`) and a set of command-line tools, FableAGY moves beyond just "instructing the AI in natural language" to "enforcing evidence-driven gate checks" directly in the workspace filesystem.
+*   **Borrowing & Adaptation**: This project borrows and adapts procedural concepts from the following community efforts:
+    - `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
+    - `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
+    - `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
 
 ## Recognition
 

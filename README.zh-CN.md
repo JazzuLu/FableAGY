@@ -50,7 +50,7 @@ agy plugin install ./FableAGY
 重启 Antigravity，然后在提示词中调用这个 skill：
 
 ```text
-@agy-fable5 使用这个 skill 实现这个改动。
+使用 agy-fable5 技能实现这个改动。
 如果工作包含多个步骤，请创建 goal ledger。
 最终完成前请跟踪 findings。
 在说完成之前，请运行项目测试。
@@ -59,13 +59,13 @@ agy plugin install ./FableAGY
 如果只想轻量检查，可以这样写：
 
 ```text
-@agy-fable5 快速 review 一下。
+使用 agy-fable5 技能快速 review 一下。
 不要创建 goal ledger。只检查关键证据，并只报告 actionable finding。
 ```
 
 ## Antigravity 会发生什么变化
 
-调用 `@agy-fable5` 后，Antigravity 会读取这个 skill，并采用更严格的流程：
+调用 `agy-fable5` 技能后，Antigravity 会读取这个 skill，并采用更严格的流程：
 
 1. 先分类任务，再开始行动。
 2. 检查 workspace、文件、工具或被引用的来源。
@@ -102,21 +102,21 @@ agy plugin install ./FableAGY
 严格模式：
 
 ```text
-@agy-fable5 严格执行。
+使用 agy-fable5 技能。严格执行。
 使用 goal ledger，记录所有 review finding，在测试和 findings gate 通过前不要说完成。
 ```
 
 只分析：
 
 ```text
-@agy-fable5 只分析。
+使用 agy-fable5 技能。只分析。
 不要修改文件。用带文件和行号的 finding 报告问题。
 ```
 
 带限制的实现：
 
 ```text
-@agy-fable5 实现这个修复。
+使用 agy-fable5 技能实现这个修复。
 不要 commit、push 或删除 branch。
 运行 unit test，并报告残余风险。
 ```
@@ -124,7 +124,7 @@ agy plugin install ./FableAGY
 调试：
 
 ```text
-@agy-fable5 调试这个失败。
+使用 agy-fable5 技能调试这个失败。
 先复现，保留多个假设，收集反证，再修复并验证。
 ```
 
@@ -283,15 +283,15 @@ FableAGY (`agy-fable5`)、GStack 与 Superpowers Skills 在 AI 智能体软件�
 * **缺陷驱动门禁更务实**：对于 AI 写作、系统配置、复杂重构等难以编写单元测试的场景，TDD 摩擦力过大。FableAGY 通过捕捉缺陷（Findings）并在 Checkpoint 处精准拦截，提供了一条简单高效的品控卡口。
 * **跨会话持久度高**：即便命令行重启或智能体上下文因过长而截断，本地 Goal 进度与 Findings 数据库依然保存完整，便于多轮迭代。
 
-## 来源说明
+## 缘起与定位
 
-这是一个 Antigravity-native 改编，灵感来自：
+FableAGY 的灵感与核心思想推导自 Claude Code 最新 **Fable 5** 模型的系统行为准则（System Guidelines）。
 
-- `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
-- `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
-- `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
-
-它会转述并适配工作流思想，而不是复刻原始 prompt 或文档。
+*   **从“声明式提示词”到“命令式工具链”**：在原始形态中，Fable 5 是作为 *声明式的系统提示词* 来引导 Claude 的上下文思维逻辑。FableAGY 则在 Antigravity 生态中将这些抽象的“大脑思维习惯”具象化翻译为了**“命令式的本地执行机制”**。通过在本地工作区引入持久化的 JSON 状态库（`goals.json` 和 `findings.json`）及一套命令行工具，FableAGY 实现了将“自然语言下的软性品控指令”强行落地为“由本地文件和门禁系统卡口拦截的硬性流程约束”。
+*   **借鉴与适配**：本项目借鉴并适配了以下开源社区的探索与工作流思想：
+    - `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
+    - `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
+    - `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
 
 ## 认可
 

@@ -50,7 +50,7 @@ agy plugin install ./FableAGY
 Antigravity를 다시 시작한 뒤, 프롬프트에서 skill을 호출합니다.
 
 ```text
-@agy-fable5 이 변경을 구현해.
+agy-fable5 스킬을 사용하여, 이 변경을 구현해.
 작업이 여러 단계라면 goal ledger를 만들어.
 최종 완료 전에 findings를 추적해.
 완료했다고 말하기 전에 프로젝트 테스트를 실행해.
@@ -59,13 +59,13 @@ Antigravity를 다시 시작한 뒤, 프롬프트에서 skill을 호출합니다
 가볍게 쓰고 싶다면 이렇게 말합니다.
 
 ```text
-@agy-fable5 빠르게 리뷰해.
+agy-fable5 스킬을 사용하여, 빠르게 리뷰해.
 goal ledger는 만들지 말고, 핵심 근거만 확인해서 actionable finding만 보고해.
 ```
 
 ## Antigravity에서 달라지는 점
 
-`@agy-fable5`를 호출하면 Antigravity는 skill을 읽고 더 엄격한 절차를 적용합니다.
+`agy-fable5` 스킬을 호출하면 Antigravity는 skill을 읽고 더 엄격한 절차를 적용합니다.
 
 1. 행동하기 전에 작업을 분류합니다.
 2. 워크스페이스, 파일, 도구, 인용된 출처를 먼저 확인합니다.
@@ -102,21 +102,21 @@ goal ledger는 만들지 말고, 핵심 근거만 확인해서 actionable findin
 엄격 모드:
 
 ```text
-@agy-fable5 엄격하게 진행해.
+agy-fable5 스킬을 사용하여, 엄격하게 진행해.
 goal ledger를 사용하고, 리뷰 finding을 기록하고, 테스트와 findings gate가 통과하기 전에는 끝났다고 하지 마.
 ```
 
 분석만:
 
 ```text
-@agy-fable5 분석만 해.
+agy-fable5 스킬을 사용하여, 분석만 해.
 파일은 수정하지 말고, 파일/라인 근거가 있는 finding으로 보고해.
 ```
 
 제한이 있는 구현:
 
 ```text
-@agy-fable5 수정까지 구현해.
+agy-fable5 스킬을 사용하여, 수정까지 구현해.
 commit, push, branch 삭제는 하지 마.
 unit test를 실행하고 남은 위험을 보고해.
 ```
@@ -124,7 +124,7 @@ unit test를 실행하고 남은 위험을 보고해.
 디버깅:
 
 ```text
-@agy-fable5 이 실패를 디버깅해.
+agy-fable5 스킬을 사용하여, 이 실패를 디버깅해.
 먼저 재현하고, 여러 가설을 유지하고, 반증 근거를 모은 다음 수정하고 검증해.
 ```
 
@@ -267,15 +267,15 @@ stdlib-only 테스트를 실행합니다.
 python3 -m unittest discover -s tests -v
 ```
 
-## 출처 메모
+## 유래와 포지셔닝
 
-이 프로젝트는 다음 자료에서 아이디어를 얻어 Antigravity-native 방식으로 재구성했습니다.
+FableAGY는 Claude Code의 **Fable 5** 모델에 관한 시스템 행동 지침(System Guidelines)에서 영감을 얻어 유도되었습니다.
 
-- `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
-- `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
-- `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
-
-원본 prompt나 문서를 재현하지 않고, workflow 아이디어를 요약하고 Antigravity에 맞게 바꿉니다.
+*   **선언적 프롬프트에서 명령형 도구 체인으로**: 원래 형태의 Fable 5는 Claude의 맥락적 사고를 안내하도록 설계된 *선언적 시스템 프롬프트*였습니다. FableAGY는 이러한 추상적인 행동 지침을 Antigravity 생태계 내에서 **명령형 실행 메커니즘**으로 구체화하고 번역했습니다. 로컬 파일 기반 상태 데이터베이스(`goals.json` 및 `findings.json`)와 명령줄 도구를 활용하여, FableAGY는 단순히 "자연어로 AI를 지시하는 것"을 넘어 작업 영역 파일 시스템에 직접 "증거 기반 게이트 체크"를 강제합니다.
+*   **차용 및 어댑테이션**: 이 프로젝트는 다음 오픈소스 커뮤니티의 시도와 워크플로 아이디어를 차용하고 어댑테이션했습니다:
+    - `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
+    - `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
+    - `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
 
 ## 인정
 

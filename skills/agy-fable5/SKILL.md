@@ -25,7 +25,11 @@ Use this skill to translate Fable-style behavior into Antigravity behavior. It d
      - *Execution*: Keep the normal Antigravity loop. Analyze the query, execute the change, and test directly. **Do not** create `.agy-fable5/` goal plans or findings.
    - **Complex Mode (Durable Goal & Findings Ledger Loop)**:
      - *Use when*: The task is complex, multi-step (e.g., migrating configurations, rewriting multiple modules), requires non-obvious debugging/reproduction, or demands a paranoid code review.
-     - *Execution*: Force-initiate the Fable-style agent loop. Run `agy-fable5 goals create` to list explicit subgoals, progress via `next`, register code review findings to block goal checkpoints, and run `findings gate` before final completion.
+     - *Execution Autopilot*: Force-initiate the Fable-style agent loop. The agent **must** follow these strict lifecycle steps:
+       1. **Step 1 (Think & Plan)**: Immediately run `agy-goals create` in the very first turn to initialize the goals ledger. **Do not** modify files or write code before the ledger is initialized.
+       2. **Step 2 (Build & Checkpoint)**: Work only on the active goal. When completing a goal, write detailed and verifiable checkpoint evidence (e.g. test counts, command logs) using `agy-goals checkpoint`.
+       3. **Step 3 (Self-Review)**: After each code change, run a static self-review (or spawn a code review subagent) to check for defects. If any nits or issues are found, the agent **must** run `agy-findings add --goal <id>` to register them. This locks the goal and blocks checkpoint completion.
+       4. **Step 4 (Verify & Gate)**: Resolve all findings before checkpointing, and run `agy-findings gate` (and optionally with `--strict` for strict quality checks) to ensure the findings gate passes before final completion.
    - *References*: Read `references/task-routing.md` and `references/operating-structure.md` for cost-efficient routing guidelines.
    - For "convert this Claude/Fable prompt to Antigravity", read `references/fable-to-antigravity-map.md`.
    - For "make this 100% covered" or "how close is this to Fable 5", read `references/coverage-matrix.md` and use `scripts/fable_coverage.py` when the source prompt file is available.

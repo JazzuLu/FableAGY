@@ -50,7 +50,7 @@ agy plugin install ./FableAGY
 Antigravity を再起動してから、プロンプトで skill を呼び出します。
 
 ```text
-@agy-fable5 この変更を実装してください。
+agy-fable5 スキルを使用して、この変更を実装してください。
 作業が複数ステップなら goal ledger を作成してください。
 最終完了の前に findings を追跡してください。
 完了と言う前にプロジェクトのテストを実行してください。
@@ -59,13 +59,13 @@ Antigravity を再起動してから、プロンプトで skill を呼び出し�
 軽く確認したい場合は、次のように指定します。
 
 ```text
-@agy-fable5 短くレビューしてください。
+agy-fable5 スキルを使用して、短くレビューしてください。
 goal ledger は作らず、重要な根拠だけ確認して actionable finding だけ報告してください。
 ```
 
 ## Antigravity で何が変わるか
 
-`@agy-fable5` を呼び出すと、Antigravity は skill を読み、より厳密なワークフローを適用します。
+`agy-fable5` スキルを呼び出すと、Antigravity は skill を読み、より厳密なワークフローを適用します。
 
 1. 行動する前にタスクを分類します。
 2. ワークスペース、ファイル、ツール、参照された情報源を確認します。
@@ -102,21 +102,21 @@ goal ledger は作らず、重要な根拠だけ確認して actionable finding 
 厳密モード:
 
 ```text
-@agy-fable5 厳密に進めてください。
+agy-fable5 スキルを使用し、厳密に進めてください。
 goal ledger を使い、レビュー finding を記録し、テストと findings gate が通るまで完了と言わないでください。
 ```
 
 分析のみ:
 
 ```text
-@agy-fable5 分析だけしてください。
+agy-fable5 スキルを使用し、分析だけしてください。
 ファイルは編集せず、ファイル名と行番号付きの finding として報告してください。
 ```
 
 制限付きの実装:
 
 ```text
-@agy-fable5 修正を実装してください。
+agy-fable5 スキルを使用して、修正を実装してください。
 commit、push、branch 削除はしないでください。
 unit test を実行し、残るリスクを報告してください。
 ```
@@ -124,7 +124,7 @@ unit test を実行し、残るリスクを報告してください。
 デバッグ:
 
 ```text
-@agy-fable5 この失敗をデバッグしてください。
+agy-fable5 スキルを使用して、この失敗をデバッグしてください。
 まず再現し、複数の仮説を保ち、反証となる根拠を集めてから修正し、検証してください。
 ```
 
@@ -286,15 +286,15 @@ stdlib-only のテストを実行します。
 python3 -m unittest discover -s tests -v
 ```
 
-## 出典メモ
+## 開発の経緯と位置づけ
 
-このプロジェクトは、次の資料に着想を得た Antigravity-native な再構成です。
+FableAGY は、Claude Code の **Fable 5** モデルにおけるシステム動作ガイドライン（System Guidelines）に着想を得て開発されました。
 
-- `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
-- `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
-- `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
-
-元の prompt や文書を再現するのではなく、workflow の考え方を要約し、Antigravity 向けに適応しています。
+*   **「宣言的なプロンプト」から「命令的なツールチェーン」へ**：オリジナルの Fable 5 は、Claude の文脈的な思考をガイドするための *宣言的なシステムプロンプト* でした。FableAGY は、この抽象的な「思考習慣」を Antigravity エコシステム向けに**「命令的な実行メカニズム」**へと翻訳・具現化しました。ローカルの JSON 状態データベース（`goals.json` および `findings.json`）とコマンドラインツールを使用することで、FableAGY は単に「AI に自然言語で指示する」だけでなく、「エビデンス駆動型のゲートチェック」をワークスペースのファイルシステム上で直接強制します。
+*   **借用と適応**：このプロジェクトは、以下のコミュニティの取り組みからプロシージャルな概念を借用し、適応しています。
+    - `elder-plinius/CL4R1T4S` `ANTHROPIC/CLAUDE-FABLE-5.md` at commit `dc626fed52b06d687cdc812d51090c95ed03d575`.
+    - `fivetaku/fablize` at commit `15912466994e71a234d18fe9c74b46a68fb6a07d`.
+    - `itsinseong/value-for-fable` at commit `35a9bd27de961a49c343f41ac47c49114d51a328`.
 
 ## 認知
 
