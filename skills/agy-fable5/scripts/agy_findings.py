@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Codex Fable5 findings ledger for review-and-repair gates."""
+"""Antigravity Fable5 findings ledger for review-and-repair gates."""
 
 from __future__ import annotations
 
@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-STATE_DIR = Path(".codex-fable5")
+STATE_DIR = Path(".agy-fable5")
 GOALS_FILE = STATE_DIR / "goals.json"
 FINDINGS_FILE = STATE_DIR / "findings.json"
 LEDGER_FILE = STATE_DIR / "ledger.jsonl"
@@ -31,7 +31,7 @@ def read_json(path: Path, label: str) -> dict[str, Any]:
         return json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         sys.exit(
-            f"codex-fable5: {label} is not valid JSON "
+            f"agy-fable5: {label} is not valid JSON "
             f"({path}:{exc.lineno}:{exc.colno}: {exc.msg})."
         )
 
@@ -90,13 +90,13 @@ def get_finding(data: dict[str, Any], finding_id: str) -> dict[str, Any]:
     for finding in data["findings"]:
         if finding.get("id") == finding_id:
             return finding
-    sys.exit(f"codex-fable5: unknown finding id {finding_id}.")
+    sys.exit(f"agy-fable5: unknown finding id {finding_id}.")
 
 
 def require_text(value: str, label: str) -> str:
     text = value.strip()
     if not text:
-        sys.exit(f"codex-fable5: {label} must be non-empty.")
+        sys.exit(f"agy-fable5: {label} must be non-empty.")
     return text
 
 
@@ -150,7 +150,7 @@ def cmd_add(args: argparse.Namespace) -> None:
         source=args.source,
         title=finding["title"],
     )
-    print(f"codex-fable5: added {finding_id}")
+    print(f"agy-fable5: added {finding_id}")
     print(format_finding(finding))
 
 
@@ -163,7 +163,7 @@ def cmd_list(args: argparse.Namespace) -> None:
         findings = [finding for finding in findings if finding.get("goal") == args.goal]
 
     if not findings:
-        print("codex-fable5: no findings")
+        print("agy-fable5: no findings")
         return
 
     for finding in sort_findings(findings):
@@ -184,11 +184,11 @@ def cmd_next(args: argparse.Namespace) -> None:
     if args.goal:
         findings = [finding for finding in findings if finding.get("goal") == args.goal]
     if not findings:
-        print("codex-fable5: no open findings")
+        print("agy-fable5: no open findings")
         return
 
     finding = sort_findings(findings)[0]
-    print(f"=== codex-fable5 finding: {finding['id']} {finding['title']}")
+    print(f"=== agy-fable5 finding: {finding['id']} {finding['title']}")
     print(f"Severity: {finding['severity']}")
     if finding.get("goal"):
         print(f"Goal: {finding['goal']}")
@@ -196,7 +196,7 @@ def cmd_next(args: argparse.Namespace) -> None:
         print(f"Location: {finding['location']}")
     print(f"Evidence: {finding['evidence']}")
     print(
-        f"On resolution: codex-fable5 findings resolve --id {finding['id']} "
+        f"On resolution: agy-fable5 findings resolve --id {finding['id']} "
         '--evidence "<what changed>" --verify-evidence "<verification>"'
     )
 
@@ -205,7 +205,7 @@ def cmd_resolve(args: argparse.Namespace) -> None:
     data = load_findings()
     finding = get_finding(data, args.id)
     if finding["status"] not in {"open", "blocked"}:
-        sys.exit(f"codex-fable5: {args.id} is {finding['status']}; reopen it first.")
+        sys.exit(f"agy-fable5: {args.id} is {finding['status']}; reopen it first.")
 
     evidence = require_text(args.evidence, "--evidence")
     verify_evidence = require_text(args.verify_evidence, "--verify-evidence")
@@ -222,14 +222,14 @@ def cmd_resolve(args: argparse.Namespace) -> None:
         verify_cmd=finding["verify_cmd"],
         verify_evidence=finding["verify_evidence"],
     )
-    print(f"codex-fable5: {args.id} -> resolved")
+    print(f"agy-fable5: {args.id} -> resolved")
 
 
 def cmd_reject(args: argparse.Namespace) -> None:
     data = load_findings()
     finding = get_finding(data, args.id)
     if finding["status"] in TERMINAL_STATUSES:
-        sys.exit(f"codex-fable5: {args.id} is already {finding['status']}.")
+        sys.exit(f"agy-fable5: {args.id} is already {finding['status']}.")
 
     reason = require_text(args.reason, "--reason")
     finding["status"] = "rejected"
@@ -237,14 +237,14 @@ def cmd_reject(args: argparse.Namespace) -> None:
     finding["updated"] = now()
     save_findings(data)
     append_event("finding_rejected", id=args.id, goal=finding.get("goal", ""), reason=reason)
-    print(f"codex-fable5: {args.id} -> rejected")
+    print(f"agy-fable5: {args.id} -> rejected")
 
 
 def cmd_block(args: argparse.Namespace) -> None:
     data = load_findings()
     finding = get_finding(data, args.id)
     if finding["status"] in TERMINAL_STATUSES:
-        sys.exit(f"codex-fable5: {args.id} is already {finding['status']}.")
+        sys.exit(f"agy-fable5: {args.id} is already {finding['status']}.")
 
     reason = require_text(args.reason, "--reason")
     finding["status"] = "blocked"
@@ -252,7 +252,7 @@ def cmd_block(args: argparse.Namespace) -> None:
     finding["updated"] = now()
     save_findings(data)
     append_event("finding_blocked", id=args.id, goal=finding.get("goal", ""), reason=reason)
-    print(f"codex-fable5: {args.id} -> blocked")
+    print(f"agy-fable5: {args.id} -> blocked")
 
 
 def cmd_reopen(args: argparse.Namespace) -> None:
@@ -266,7 +266,7 @@ def cmd_reopen(args: argparse.Namespace) -> None:
     finding["updated"] = now()
     save_findings(data)
     append_event("finding_reopened", id=args.id, previous_status=previous_status)
-    print(f"codex-fable5: {args.id} reopened from {previous_status}")
+    print(f"agy-fable5: {args.id} reopened from {previous_status}")
 
 
 def cmd_gate(args: argparse.Namespace) -> None:
@@ -280,13 +280,13 @@ def cmd_gate(args: argparse.Namespace) -> None:
     ]
     blockers = sort_findings(blockers)
     if blockers:
-        print(f"codex-fable5: findings gate failed; {len(blockers)} blocking findings remain")
+        print(f"agy-fable5: findings gate failed; {len(blockers)} blocking findings remain")
         for finding in blockers:
             print(f"  {format_finding(finding)}")
         sys.exit(1)
 
     scope = f" for {args.goal}" if args.goal else ""
-    print(f"codex-fable5: findings gate passed{scope}")
+    print(f"agy-fable5: findings gate passed{scope}")
 
 
 def cmd_status(_: argparse.Namespace) -> None:
@@ -298,11 +298,11 @@ def cmd_status(_: argparse.Namespace) -> None:
     summary = ", ".join(f"{count} {status}" for status, count in counts.items() if count)
     if not summary:
         summary = "0 findings"
-    print(f"codex-fable5: {summary}")
+    print(f"agy-fable5: {summary}")
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="codex-fable5 findings")
+    parser = argparse.ArgumentParser(prog="agy-fable5 findings")
     sub = parser.add_subparsers(dest="command", required=True)
 
     add = sub.add_parser("add")

@@ -1,6 +1,6 @@
 # Code of Conduct
 
-FableCodex aims to be a practical, evidence-driven open source project. Participation should make the project easier to use, review, and maintain.
+FableAntigravity aims to be a practical, evidence-driven open source project. Participation should make the project easier to use, review, and maintain.
 
 ## Expected Behavior
 

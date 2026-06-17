@@ -1,6 +1,6 @@
 # Security Policy
 
-FableCodex is mostly documentation and small local helper scripts, but security still matters because the project discusses model routing, provider credentials, and local automation.
+FableAntigravity is mostly documentation and small local helper scripts, but security still matters because the project discusses model routing, provider credentials, and local automation.
 
 ## Supported Versions
 

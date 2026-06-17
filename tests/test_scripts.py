@@ -12,9 +12,9 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SKILL_ROOT = ROOT / "plugins" / "codex-fable5" / "skills" / "codex-fable5"
+SKILL_ROOT = ROOT / "skills" / "agy-fable5"
 SCRIPTS = SKILL_ROOT / "scripts"
-BIN = ROOT / "plugins" / "codex-fable5" / "bin"
+BIN = ROOT / "bin"
 
 
 def load_script(name: str):
@@ -31,39 +31,18 @@ class ScriptTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.fable_coverage = load_script("fable_coverage")
-        cls.codex_findings = load_script("codex_findings")
+        cls.agy_findings = load_script("agy_findings")
         cls.make_litellm_config = load_script("make_litellm_config")
 
     def test_manifest_json_files_are_valid(self) -> None:
         manifest_paths = [
-            ROOT / ".agents" / "plugins" / "marketplace.json",
-            ROOT / "plugins" / "codex-fable5" / ".codex-plugin" / "plugin.json",
+            ROOT / "plugin.json",
             ROOT / "examples" / "hooks.json",
         ]
         for path in manifest_paths:
             with self.subTest(path=path):
                 parsed = json.loads(path.read_text(encoding="utf-8"))
                 self.assertIsInstance(parsed, dict)
-
-    def test_marketplace_plugin_paths_resolve_to_skill(self) -> None:
-        marketplace_path = ROOT / ".agents" / "plugins" / "marketplace.json"
-        marketplace = json.loads(marketplace_path.read_text(encoding="utf-8"))
-        root = ROOT.resolve()
-        for plugin_entry in marketplace["plugins"]:
-            with self.subTest(plugin=plugin_entry["name"]):
-                plugin_root = (ROOT / plugin_entry["source"]["path"]).resolve()
-                self.assertTrue(plugin_root.is_relative_to(root))
-
-                plugin_manifest_path = plugin_root / ".codex-plugin" / "plugin.json"
-                plugin_manifest = json.loads(plugin_manifest_path.read_text(encoding="utf-8"))
-                skills_root = (plugin_root / plugin_manifest["skills"]).resolve()
-                skill_path = skills_root / plugin_manifest["name"] / "SKILL.md"
-
-                self.assertTrue(plugin_root.is_dir())
-                self.assertTrue(plugin_manifest_path.is_file())
-                self.assertTrue(skills_root.is_relative_to(plugin_root))
-                self.assertTrue(skills_root.is_dir())
-                self.assertTrue(skill_path.is_file())
 
     def test_license_contains_full_agpl_text(self) -> None:
         text = (ROOT / "LICENSE").read_text(encoding="utf-8")
@@ -76,7 +55,7 @@ class ScriptTests(unittest.TestCase):
 
     def test_license_metadata_declares_agpl_or_later(self) -> None:
         plugin = json.loads(
-            (ROOT / "plugins" / "codex-fable5" / ".codex-plugin" / "plugin.json").read_text(
+            (ROOT / "plugin.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -96,9 +75,9 @@ class ScriptTests(unittest.TestCase):
             "README.zh-TW.md",
         ]
         required_snippets = [
-            "codex-fable5 goals create",
-            "codex-fable5 findings gate",
-            ".codex-fable5/",
+            "agy-fable5 goals create",
+            "agy-fable5 findings gate",
+            ".agy-fable5/",
             "AGPL-3.0-or-later",
         ]
 
@@ -113,7 +92,7 @@ class ScriptTests(unittest.TestCase):
 
     def test_plugin_version_is_documented_in_changelog(self) -> None:
         plugin = json.loads(
-            (ROOT / "plugins" / "codex-fable5" / ".codex-plugin" / "plugin.json").read_text(
+            (ROOT / "plugin.json").read_text(
                 encoding="utf-8"
             )
         )
@@ -153,10 +132,10 @@ class ScriptTests(unittest.TestCase):
         self.assertIn("actions/setup-python@v6", workflow)
         self.assertIn("python3 -m unittest discover -s tests -v", workflow)
         self.assertIn("python3 -m py_compile", workflow)
-        self.assertIn("codex_findings.py", workflow)
-        self.assertIn("sh -n plugins/codex-fable5/bin/codex-fable5", workflow)
-        self.assertIn("sh -n plugins/codex-fable5/bin/codex-findings", workflow)
-        self.assertIn("sh -n plugins/codex-fable5/bin/codex-goals", workflow)
+        self.assertIn("agy_findings.py", workflow)
+        self.assertIn("sh -n bin/agy-fable5", workflow)
+        self.assertIn("sh -n bin/agy-findings", workflow)
+        self.assertIn("sh -n bin/agy-goals", workflow)
         self.assertIn("fable_coverage.py", workflow)
         self.assertIn('python-version: ["3.11", "3.12", "3.13"]', workflow)
 
@@ -165,7 +144,7 @@ class ScriptTests(unittest.TestCase):
         codeowners = (ROOT / ".github" / "CODEOWNERS").read_text(encoding="utf-8")
         dependabot = (ROOT / ".github" / "dependabot.yml").read_text(encoding="utf-8")
 
-        self.assertIn(".codex-fable5/", gitignore)
+        self.assertIn(".agy-fable5/", gitignore)
         self.assertIn("__pycache__/", gitignore)
         self.assertIn("* @baskduf", codeowners)
         self.assertIn('package-ecosystem: "github-actions"', dependabot)
@@ -185,7 +164,7 @@ class ScriptTests(unittest.TestCase):
 
     def test_user_facing_wrappers_run_from_path(self) -> None:
         env = {**os.environ, "PATH": f"{BIN}{os.pathsep}{os.environ['PATH']}"}
-        for command in ["codex-fable5", "codex-findings", "codex-goals"]:
+        for command in ["agy-fable5", "agy-findings", "agy-goals"]:
             with self.subTest(command=command):
                 wrapper = BIN / command
                 self.assertTrue(wrapper.is_file())
@@ -202,7 +181,7 @@ class ScriptTests(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as tmp:
             status = subprocess.run(
-                ["codex-fable5", "status"],
+                ["agy-fable5", "status"],
                 cwd=tmp,
                 env=env,
                 text=True,
@@ -215,7 +194,7 @@ class ScriptTests(unittest.TestCase):
 
             created = subprocess.run(
                 [
-                    "codex-fable5",
+                    "agy-fable5",
                     "goals",
                     "create",
                     "--brief",
@@ -233,7 +212,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("plan created", created.stdout)
 
             started = subprocess.run(
-                ["codex-fable5", "goals", "next"],
+                ["agy-fable5", "goals", "next"],
                 cwd=tmp,
                 env=env,
                 text=True,
@@ -244,7 +223,7 @@ class ScriptTests(unittest.TestCase):
 
             added = subprocess.run(
                 [
-                    "codex-fable5",
+                    "agy-fable5",
                     "findings",
                     "add",
                     "--title",
@@ -262,7 +241,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("goal=G001", added.stdout)
 
             status_with_plan = subprocess.run(
-                ["codex-fable5", "status"],
+                ["agy-fable5", "status"],
                 cwd=tmp,
                 env=env,
                 text=True,
@@ -292,7 +271,7 @@ class ScriptTests(unittest.TestCase):
             matrix.write_text(
                 textwrap.dedent(
                     """\
-                    | Source section | Status | Codex surface | Decision |
+                    | Source section | Status | Antigravity surface | Decision |
                     | --- | --- | --- | --- |
                     | `alpha` | adapted | `x.md` | Keep behavior. |
                     | `alpha > beta` | implemented | `y.py` | Direct support. |
@@ -312,7 +291,7 @@ class ScriptTests(unittest.TestCase):
         )
 
     def test_goal_ledger_flow_and_final_verification_gate(self) -> None:
-        script = SCRIPTS / "codex_goals.py"
+        script = SCRIPTS / "agy_goals.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -387,7 +366,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("2/2 complete", status.stdout)
 
     def test_goal_ledger_failed_story_is_not_reported_complete(self) -> None:
-        script = SCRIPTS / "codex_goals.py"
+        script = SCRIPTS / "agy_goals.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -433,7 +412,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("all stories complete", recovered.stdout)
 
     def test_goal_ledger_failed_story_blocks_later_pending_stories(self) -> None:
-        script = SCRIPTS / "codex_goals.py"
+        script = SCRIPTS / "agy_goals.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -484,7 +463,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("G002 verify", next_after_recovery.stdout)
 
     def test_goal_ledger_blocked_story_can_be_reopened(self) -> None:
-        script = SCRIPTS / "codex_goals.py"
+        script = SCRIPTS / "agy_goals.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -510,7 +489,7 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("Reopened G001 from blocked", reopened.stdout)
 
     def test_findings_flow_blocks_gate_until_resolved(self) -> None:
-        script = SCRIPTS / "codex_findings.py"
+        script = SCRIPTS / "agy_findings.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -574,8 +553,8 @@ class ScriptTests(unittest.TestCase):
             self.assertIn("1 resolved", status.stdout)
 
     def test_findings_auto_attach_to_active_goal_and_blocked_gate_policy(self) -> None:
-        goals_script = SCRIPTS / "codex_goals.py"
-        findings_script = SCRIPTS / "codex_findings.py"
+        goals_script = SCRIPTS / "agy_goals.py"
+        findings_script = SCRIPTS / "agy_findings.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -612,7 +591,7 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual(added.returncode, 0, added.stderr)
             self.assertIn("goal=G001", added.stdout)
 
-            findings = json.loads((cwd / ".codex-fable5" / "findings.json").read_text())
+            findings = json.loads((cwd / ".agy-fable5" / "findings.json").read_text())
             self.assertEqual(findings["findings"][0]["goal"], "G001")
 
             blocked = run(
@@ -633,8 +612,8 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual(allow_blocked_gate.returncode, 0, allow_blocked_gate.stderr)
 
     def test_goal_final_checkpoint_requires_findings_gate(self) -> None:
-        goals_script = SCRIPTS / "codex_goals.py"
-        findings_script = SCRIPTS / "codex_findings.py"
+        goals_script = SCRIPTS / "agy_goals.py"
+        findings_script = SCRIPTS / "agy_findings.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -715,8 +694,8 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual(complete.returncode, 0, complete.stderr)
 
     def test_force_create_archives_stale_findings_before_new_plan(self) -> None:
-        goals_script = SCRIPTS / "codex_goals.py"
-        findings_script = SCRIPTS / "codex_findings.py"
+        goals_script = SCRIPTS / "agy_goals.py"
+        findings_script = SCRIPTS / "agy_findings.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
 
@@ -763,8 +742,8 @@ class ScriptTests(unittest.TestCase):
                 "missing delimiter",
             )
             self.assertNotEqual(bad_replace.returncode, 0)
-            self.assertTrue((cwd / ".codex-fable5" / "findings.json").exists())
-            self.assertFalse(list((cwd / ".codex-fable5").glob("findings.*.archive.json")))
+            self.assertTrue((cwd / ".agy-fable5" / "findings.json").exists())
+            self.assertFalse(list((cwd / ".agy-fable5").glob("findings.*.archive.json")))
 
             replaced = run(
                 goals_script,
@@ -776,7 +755,7 @@ class ScriptTests(unittest.TestCase):
                 "verify::New final",
             )
             self.assertEqual(replaced.returncode, 0, replaced.stderr)
-            self.assertTrue(list((cwd / ".codex-fable5").glob("findings.*.archive.json")))
+            self.assertTrue(list((cwd / ".agy-fable5").glob("findings.*.archive.json")))
 
             gate = run(findings_script, "gate")
             self.assertEqual(gate.returncode, 0, gate.stderr)
@@ -800,11 +779,11 @@ class ScriptTests(unittest.TestCase):
             self.assertEqual(complete.returncode, 0, complete.stderr)
 
     def test_malformed_ledger_json_reports_controlled_error(self) -> None:
-        goals_script = SCRIPTS / "codex_goals.py"
-        findings_script = SCRIPTS / "codex_findings.py"
+        goals_script = SCRIPTS / "agy_goals.py"
+        findings_script = SCRIPTS / "agy_findings.py"
         with tempfile.TemporaryDirectory() as tmp:
             cwd = Path(tmp)
-            state_dir = cwd / ".codex-fable5"
+            state_dir = cwd / ".agy-fable5"
             state_dir.mkdir()
 
             (state_dir / "findings.json").write_text("{bad json", encoding="utf-8")

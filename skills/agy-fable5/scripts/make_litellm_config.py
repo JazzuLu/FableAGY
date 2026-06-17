@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate a small LiteLLM config for routing a Codex provider to Anthropic."""
+"""Generate a small LiteLLM config for routing an Antigravity provider to Anthropic."""
 
 from __future__ import annotations
 
@@ -32,7 +32,7 @@ def build_config(model: str, alias: str) -> str:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--model", default="claude-fable-5", help="Anthropic model name.")
-    parser.add_argument("--alias", default=None, help="Model name Codex should send to LiteLLM.")
+    parser.add_argument("--alias", default=None, help="Model name Antigravity should send to LiteLLM.")
     parser.add_argument("--output", "-o", default="-", help="Output YAML path, or '-' for stdout.")
     args = parser.parse_args()
 

@@ -4,7 +4,7 @@ Use this reference when adapting Fable-style MCP app suggestions, connector disc
 
 ## Routing Order
 
-1. Use installed app/plugin capabilities already exposed in the current Codex session.
+1. Use installed app/plugin capabilities already exposed in the current Antigravity session.
 2. Use `tool_search` when the user asks for a tool-backed action and the tool is not already loaded.
 3. Use connector readback for private workspace data instead of public web search.
 4. Use plugin install flow only when the user explicitly asks for a specific plugin/connector that is not available.

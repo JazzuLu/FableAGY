@@ -1,4 +1,4 @@
-# Example only. Put provider routing in user-level ~/.codex/config.toml.
+# Example only. Put provider routing in user-level ~/.antigravity/config.toml.
 
 model_provider = "litellm-fable5"
 model = "claude-fable-5"

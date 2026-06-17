@@ -1,5 +1,5 @@
-Codex Fable5 Skill
-Copyright (C) 2026 Codex Fable5 Maintainers
+FableAntigravity Plugin
+Copyright (C) 2026 FableAntigravity Maintainers
 
 This project adapts workflow ideas from:
 
@@ -7,8 +7,8 @@ This project adapts workflow ideas from:
 - fivetaku/fablize, commit 15912466994e71a234d18fe9c74b46a68fb6a07d.
 - itsinseong/value-for-fable, commit 35a9bd27de961a49c343f41ac47c49114d51a328.
 
-The adaptation is Codex-native and does not preserve upstream prompt priority,
+The adaptation is Antigravity-native and does not preserve upstream prompt priority,
 provider identity, unavailable tool schemas, or Claude-specific filesystem
-assumptions. It paraphrases and reimplements workflow procedures for Codex.
+assumptions. It paraphrases and reimplements workflow procedures for Antigravity.
 
 Distributed under AGPL-3.0-or-later.

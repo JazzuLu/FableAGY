@@ -1,6 +1,6 @@
 # Operating Structure
 
-This reference adapts Value-for-Fable's useful operating ideas to Codex. Use it for diagnosis, decision support, writing, research, and cost-aware model routing.
+This reference adapts Value-for-Fable's useful operating ideas to Antigravity. Use it for diagnosis, decision support, writing, research, and cost-aware model routing.
 
 ## Communication
 

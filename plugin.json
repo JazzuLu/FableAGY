@@ -1,0 +1,10 @@
+{
+  "name": "agy-fable5",
+  "version": "0.4.1",
+  "description": "Fable-style verification gates, goal plans, and findings gates adapted for Antigravity CLI.",
+  "author": {
+    "name": "Antigravity Fable5 Maintainers"
+  },
+  "license": "AGPL-3.0-or-later",
+  "keywords": ["antigravity", "agy", "skill", "fable", "fablize", "vff", "verification", "agent-workflow"]
+}

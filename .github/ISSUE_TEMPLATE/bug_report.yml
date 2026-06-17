@@ -1,5 +1,5 @@
 name: Bug report
-description: Report a reproducible problem in FableCodex.
+description: Report a reproducible problem in FableAntigravity.
 title: "bug: "
 labels: ["bug"]
 body:
@@ -40,6 +40,6 @@ body:
     id: environment
     attributes:
       label: Environment
-      description: OS, Python version, Codex/plugin version, and relevant command output.
+      description: OS, Python version, Antigravity/plugin version, and relevant command output.
     validations:
       required: false

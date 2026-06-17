@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap describes the next useful steps for building FableCodex as an OSS ecosystem. It is not a promise of dates.
+This roadmap describes the next useful steps for building FableAntigravity as an OSS ecosystem. It is not a promise of dates.
 
 ## Now
 
@@ -17,8 +17,8 @@ This roadmap describes the next useful steps for building FableCodex as an OSS e
 
 ## Later
 
-- Publish curated community examples for Fable-style Codex workflows.
-- Add compatibility checks for future Codex plugin manifest changes.
+- Publish curated community examples for Fable-style Antigravity workflows.
+- Add compatibility checks for future Antigravity plugin manifest changes.
 - Add optional docs for using GitHub, Drive, Figma, Notion, and Browser connectors with this workflow style.
 - Consider a maintainers guide once there are recurring contributors.
 

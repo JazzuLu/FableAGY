@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate Fable section coverage against the Codex adaptation matrix."""
+"""Validate Fable section coverage against the Antigravity adaptation matrix."""
 
 from __future__ import annotations
 
@@ -93,14 +93,14 @@ def main() -> int:
             return 1
         pct = (len(matrix_rows) / len(source_sections)) * 100 if source_sections else 0
         print(
-            f"codex-fable5: source headings {len(source_sections)}, "
+            f"agy-fable5: source headings {len(source_sections)}, "
             f"matrix rows {len(matrix_rows)}, accounted {len(matrix_rows)}/{len(source_sections)} ({pct:.1f}%)"
         )
     else:
-        print(f"codex-fable5: matrix rows {len(matrix_rows)}")
+        print(f"agy-fable5: matrix rows {len(matrix_rows)}")
 
-    print("codex-fable5: statuses " + ", ".join(f"{key}={status_counts[key]}" for key in sorted(status_counts)))
-    print("codex-fable5: coverage matrix valid")
+    print("agy-fable5: statuses " + ", ".join(f"{key}={status_counts[key]}" for key in sorted(status_counts)))
+    print("agy-fable5: coverage matrix valid")
     return 0
 
 

@@ -1,0 +1,53 @@
+#!/usr/bin/env sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH= cd "$(dirname "$0")" && pwd)
+GOALS="$SCRIPT_DIR/../skills/agy-fable5/scripts/agy_goals.py"
+FINDINGS="$SCRIPT_DIR/../skills/agy-fable5/scripts/agy_findings.py"
+
+usage() {
+  cat <<'EOF'
+Usage:
+  agy-fable5 status
+  agy-fable5 goals <command> [args...]
+  agy-fable5 findings <command> [args...]
+
+Examples:
+  agy-fable5 status
+  agy-fable5 findings add --title "Missing verification" --evidence "No test evidence"
+  agy-fable5 findings gate
+  agy-fable5 goals next
+EOF
+}
+
+if [ "$#" -eq 0 ]; then
+  usage
+  exit 0
+fi
+
+case "$1" in
+  -h|--help|help)
+    usage
+    ;;
+  status)
+    python3 "$FINDINGS" status
+    if [ -f ".agy-fable5/goals.json" ]; then
+      python3 "$GOALS" status
+    else
+      printf '%s\n' "agy-fable5: no goal plan"
+    fi
+    ;;
+  findings|finding|f)
+    shift
+    exec python3 "$FINDINGS" "$@"
+    ;;
+  goals|goal|g)
+    shift
+    exec python3 "$GOALS" "$@"
+    ;;
+  *)
+    printf '%s\n' "agy-fable5: unknown command '$1'" >&2
+    usage >&2
+    exit 2
+    ;;
+esac

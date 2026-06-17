@@ -1,6 +1,6 @@
 # Support
 
-FableCodex is community-supported.
+FableAntigravity is community-supported.
 
 ## Where To Ask
 
@@ -12,7 +12,7 @@ FableCodex is community-supported.
 
 For bugs:
 
-- The command or Codex prompt you used.
+- The command or Antigravity prompt you used.
 - Expected behavior.
 - Actual behavior.
 - Relevant output, redacted for secrets.

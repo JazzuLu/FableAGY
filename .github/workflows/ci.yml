@@ -32,14 +32,14 @@ jobs:
       - name: Compile scripts
         run: |
           python3 -m py_compile \
-            plugins/codex-fable5/skills/codex-fable5/scripts/codex_findings.py \
-            plugins/codex-fable5/skills/codex-fable5/scripts/codex_goals.py \
-            plugins/codex-fable5/skills/codex-fable5/scripts/fable_coverage.py \
-            plugins/codex-fable5/skills/codex-fable5/scripts/make_litellm_config.py \
+            skills/agy-fable5/scripts/agy_findings.py \
+            skills/agy-fable5/scripts/agy_goals.py \
+            skills/agy-fable5/scripts/fable_coverage.py \
+            skills/agy-fable5/scripts/make_litellm_config.py \
             tests/test_scripts.py
-          sh -n plugins/codex-fable5/bin/codex-fable5
-          sh -n plugins/codex-fable5/bin/codex-findings
-          sh -n plugins/codex-fable5/bin/codex-goals
+          sh -n bin/agy-fable5
+          sh -n bin/agy-findings
+          sh -n bin/agy-goals
 
       - name: Validate coverage matrix
-        run: python3 plugins/codex-fable5/skills/codex-fable5/scripts/fable_coverage.py
+        run: python3 skills/agy-fable5/scripts/fable_coverage.py

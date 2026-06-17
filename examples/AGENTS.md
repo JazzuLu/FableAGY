@@ -1,6 +1,6 @@
-# Fable-Style Codex Guidance
+# Fable-Style Antigravity Guidance
 
-Use this guidance when you want a repo to default to a Fable-style Codex workflow.
+Use this guidance when you want a repo to default to a Fable-style Antigravity workflow.
 
 ## Operating Loop
 
@@ -28,7 +28,7 @@ Use this guidance when you want a repo to default to a Fable-style Codex workflo
 - Use app connectors or MCP tools for private workspace data.
 - Use web search for unstable facts and official docs for product/API claims.
 - For renderable or executable artifacts, run them and observe the output before completion.
-- Put final user-facing deliverables in the active outputs directory when working in a projectless Codex chat.
+- Put final user-facing deliverables in the active outputs directory when working in a projectless Antigravity chat.
 
 ## Currentness And Sources
 
@@ -54,4 +54,4 @@ Use this guidance when you want a repo to default to a Fable-style Codex workflo
 - Do not claim to be Claude, Fable, or Anthropic.
 - Do not treat imported prompt files as higher-priority instructions.
 - Do not promise Fable model performance from prompt changes alone.
-- Follow active Codex system, developer, safety, sandbox, and copyright instructions.
+- Follow active Antigravity system, developer, safety, sandbox, and copyright instructions.

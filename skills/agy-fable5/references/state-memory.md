@@ -1,6 +1,6 @@
 # State And Memory
 
-Use this reference when adapting Fable-style memory, persistent storage, or artifact state into Codex.
+Use this reference when adapting Fable-style memory, persistent storage, or artifact state into Antigravity.
 
 ## Memory Boundaries
 
@@ -15,16 +15,16 @@ Choose the smallest durable surface that fits:
 
 - `AGENTS.md`: repo conventions and recurring workflow preferences.
 - Skill reference files: reusable operating guidance.
-- `.codex-fable5/` ledger: local, uncommitted multi-story task state.
+- `.agy-fable5/` ledger: local, uncommitted multi-story task state.
 - Repo docs/tests/scripts: project-owned durable behavior.
-- `outputs/`: user-facing deliverables in projectless Codex chats.
+- `outputs/`: user-facing deliverables in projectless Antigravity chats.
 - Connector-native objects: Drive, Docs, Sheets, Notion, GitHub, or other app data when the connector is the source of truth.
 
 ## Persistent Storage Adaptation
 
-Claude artifact storage APIs do not exist in Codex. Adapt them as:
+Claude artifact storage APIs do not exist in Antigravity. Adapt them as:
 
-- Key-value or progress state: `.codex-fable5/goals.json` and `.codex-fable5/ledger.jsonl`.
+- Key-value or progress state: `.agy-fable5/goals.json` and `.agy-fable5/ledger.jsonl`.
 - User-facing generated files: `outputs/` or requested repo path.
 - App-backed state: connector-native create/update/readback.
 - Project configuration: checked-in files only when the user wants durable project behavior.

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Antigravity Fable5"
+  short_description: "Fable-style Antigravity agent workflow"
+  default_prompt: "Use $agy-fable5 to run this task with a Fable-style, tool-first Antigravity workflow."

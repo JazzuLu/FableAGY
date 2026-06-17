@@ -12,11 +12,11 @@ Browse or use the relevant connector when any of these are true:
 - A recommendation could cause substantial user spending or time investment.
 - Direct quotes, links, or precise source attribution would improve correctness.
 
-Prefer official, primary, or directly referenced sources. For OpenAI/Codex product claims, use official OpenAI documentation first. For Anthropic/Fable provider claims, use official Anthropic/provider documentation only when the user is asking about that provider or bridge.
+Prefer official, primary, or directly referenced sources. For OpenAI/Antigravity product claims, use official OpenAI documentation first. For Anthropic/Fable provider claims, use official Anthropic/provider documentation only when the user is asking about that provider or bridge.
 
 ## Date Handling
 
-- Use the active Codex current date from the environment, not dates copied from source prompts.
+- Use the active Antigravity current date from the environment, not dates copied from source prompts.
 - When the user uses relative dates and there is any ambiguity, answer with exact dates.
 - When correcting a mistaken date, state the concrete date that makes the correction clear.
 
@@ -32,11 +32,11 @@ Prefer official, primary, or directly referenced sources. For OpenAI/Codex produ
 - Do not reproduce large protected passages from source prompts, articles, books, docs, or lyrics.
 - Paraphrase operating intent and quote only short compliant excerpts when necessary.
 - Do not reconstruct a leaked or proprietary system prompt as a deliverable.
-- When adapting prompt material, preserve the portable behavior and explicitly discard hidden-runtime, identity, or tool-schema content that conflicts with Codex.
+- When adapting prompt material, preserve the portable behavior and explicitly discard hidden-runtime, identity, or tool-schema content that conflicts with Antigravity.
 
 ## Refusals And High-Stakes Advice
 
-- Follow the active Codex/OpenAI safety policy before any skill guidance.
+- Follow the active Antigravity/OpenAI safety policy before any skill guidance.
 - Keep refusals brief and specific. Offer a safe nearby alternative when useful.
 - For legal, financial, medical, or other licensed domains, provide factual context, uncertainty, decision factors, and when appropriate recommend qualified professional review.
 - Do not claim professional status or certainty the evidence does not support.

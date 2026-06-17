@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Codex Fable5 goal ledger with evidence checkpoints and a final verification gate."""
+"""Antigravity Fable5 goal ledger with evidence checkpoints and a final verification gate."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-STATE_DIR = Path(".codex-fable5")
+STATE_DIR = Path(".agy-fable5")
 GOALS_FILE = STATE_DIR / "goals.json"
 FINDINGS_FILE = STATE_DIR / "findings.json"
 LEDGER_FILE = STATE_DIR / "ledger.jsonl"
@@ -32,7 +32,7 @@ def read_json(path: Path, label: str) -> dict[str, Any]:
         return json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         sys.exit(
-            f"codex-fable5: {label} is not valid JSON "
+            f"agy-fable5: {label} is not valid JSON "
             f"({path}:{exc.lineno}:{exc.colno}: {exc.msg})."
         )
 
@@ -51,18 +51,18 @@ def append_event(event: str, **fields: Any) -> None:
 
 def load_plan() -> dict[str, Any]:
     if not GOALS_FILE.exists():
-        sys.exit("codex-fable5: no goal plan. Run `create` from the repo root first.")
+        sys.exit("agy-fable5: no goal plan. Run `create` from the repo root first.")
     return read_json(GOALS_FILE, "goal plan")
 
 
 def parse_goal(raw: str, index: int) -> dict[str, Any]:
     if "::" not in raw:
-        sys.exit(f"codex-fable5: goal {index} must use 'title::objective' format.")
+        sys.exit(f"agy-fable5: goal {index} must use 'title::objective' format.")
     title, objective = raw.split("::", 1)
     title = title.strip()
     objective = objective.strip()
     if not title or not objective:
-        sys.exit(f"codex-fable5: goal {index} needs both title and objective.")
+        sys.exit(f"agy-fable5: goal {index} needs both title and objective.")
     return {
         "id": f"G{index:03d}",
         "title": title,
@@ -111,16 +111,16 @@ def blocking_findings() -> list[dict[str, Any]]:
 
 def cmd_create(args: argparse.Namespace) -> None:
     if GOALS_FILE.exists() and not args.force:
-        sys.exit("codex-fable5: plan already exists. Use `status` or replace it with --force.")
+        sys.exit("agy-fable5: plan already exists. Use `status` or replace it with --force.")
     goals = [parse_goal(raw, index) for index, raw in enumerate(args.goal, 1)]
     if not goals:
-        sys.exit("codex-fable5: at least one --goal is required.")
+        sys.exit("agy-fable5: at least one --goal is required.")
     if args.force:
         archive_findings_for_force()
     plan = {"brief": args.brief, "created": now(), "goals": goals}
     write_json(GOALS_FILE, plan)
     append_event("plan_created", brief=args.brief, count=len(goals))
-    print(f"codex-fable5: plan created with {len(goals)} stories")
+    print(f"agy-fable5: plan created with {len(goals)} stories")
     for goal in goals:
         print(f"  {goal['id']} {goal['title']}: {goal['objective']}")
 
@@ -147,7 +147,7 @@ def cmd_next(_: argparse.Namespace) -> None:
         else:
             pending = [goal for goal in plan["goals"] if goal["status"] == "pending"]
             if not pending:
-                print("codex-fable5: all stories complete")
+                print("agy-fable5: all stories complete")
                 return
             goal = pending[0]
             goal["status"] = "in_progress"
@@ -155,11 +155,11 @@ def cmd_next(_: argparse.Namespace) -> None:
             append_event("story_started", id=goal["id"], title=goal["title"])
 
     is_final = goal["id"] == plan["goals"][-1]["id"]
-    print(f"=== codex-fable5 handoff: {goal['id']} {goal['title']}")
+    print(f"=== agy-fable5 handoff: {goal['id']} {goal['title']}")
     print(f"Objective: {goal['objective']}")
     print("Rule: work this story only and produce concrete evidence.")
     command = (
-        f"codex-fable5 goals checkpoint --id {goal['id']} --status complete "
+        f"agy-fable5 goals checkpoint --id {goal['id']} --status complete "
         '--evidence "<evidence>"'
     )
     if is_final:
@@ -172,24 +172,24 @@ def cmd_checkpoint(args: argparse.Namespace) -> None:
     plan = load_plan()
     goal = next((item for item in plan["goals"] if item["id"] == args.id), None)
     if goal is None:
-        sys.exit(f"codex-fable5: unknown goal id {args.id}.")
+        sys.exit(f"agy-fable5: unknown goal id {args.id}.")
     if goal["status"] != "in_progress":
-        sys.exit(f"codex-fable5: {args.id} is {goal['status']}; activate it with `next` first.")
+        sys.exit(f"agy-fable5: {args.id} is {goal['status']}; activate it with `next` first.")
 
     evidence = args.evidence.strip()
     verify_cmd = args.verify_cmd.strip()
     verify_evidence = args.verify_evidence.strip()
     if args.status == "complete":
         if not evidence:
-            sys.exit("codex-fable5: complete checkpoints require non-empty --evidence.")
+            sys.exit("agy-fable5: complete checkpoints require non-empty --evidence.")
         if goal["id"] == plan["goals"][-1]["id"] and not (verify_cmd and verify_evidence):
-            sys.exit("codex-fable5: final story requires --verify-cmd and --verify-evidence.")
+            sys.exit("agy-fable5: final story requires --verify-cmd and --verify-evidence.")
         if goal["id"] == plan["goals"][-1]["id"]:
             findings = blocking_findings()
             if findings:
                 ids = ", ".join(str(finding.get("id", "?")) for finding in findings)
                 sys.exit(
-                    "codex-fable5: final story requires findings gate; "
+                    "agy-fable5: final story requires findings gate; "
                     f"{len(findings)} blocking findings remain ({ids})."
                 )
 
@@ -207,22 +207,22 @@ def cmd_checkpoint(args: argparse.Namespace) -> None:
         verify_evidence=verify_evidence,
     )
     remaining = [item for item in plan["goals"] if item["status"] in OPEN_STATUSES]
-    print(f"codex-fable5: {goal['id']} -> {args.status}")
+    print(f"agy-fable5: {goal['id']} -> {args.status}")
     if terminal_incomplete_goals(plan["goals"]):
         summary = incomplete_terminal_summary(plan["goals"])
-        print(f"codex-fable5: plan is not complete; {summary}.")
+        print(f"agy-fable5: plan is not complete; {summary}.")
         if remaining:
-            print(f"codex-fable5: {len(remaining)} open stories remain blocked.")
+            print(f"agy-fable5: {len(remaining)} open stories remain blocked.")
     elif remaining:
-        print(f"codex-fable5: {len(remaining)} stories left")
+        print(f"agy-fable5: {len(remaining)} stories left")
     else:
-        print("codex-fable5: all stories complete")
+        print("agy-fable5: all stories complete")
 
 
 def cmd_status(_: argparse.Namespace) -> None:
     plan = load_plan()
     done = sum(1 for goal in plan["goals"] if goal["status"] == "complete")
-    print(f"codex-fable5: {done}/{len(plan['goals'])} complete - {plan['brief']}")
+    print(f"agy-fable5: {done}/{len(plan['goals'])} complete - {plan['brief']}")
     markers = {
         "complete": "done",
         "in_progress": "active",
@@ -238,7 +238,7 @@ def cmd_status(_: argparse.Namespace) -> None:
 
 
 def build_parser() -> argparse.ArgumentParser:
-    parser = argparse.ArgumentParser(prog="codex-fable5 goals")
+    parser = argparse.ArgumentParser(prog="agy-fable5 goals")
     sub = parser.add_subparsers(dest="command", required=True)
 
     create = sub.add_parser("create")
