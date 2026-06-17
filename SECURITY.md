@@ -1,6 +1,6 @@
 # Security Policy
 
-FableAntigravity is mostly documentation and small local helper scripts, but security still matters because the project discusses model routing, provider credentials, and local automation.
+FableAGY is mostly documentation and small local helper scripts, but security still matters because the project discusses model routing, provider credentials, and local automation.
 
 ## Supported Versions
 

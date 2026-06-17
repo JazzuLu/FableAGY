@@ -1,6 +1,6 @@
 # Roadmap
 
-This roadmap describes the next useful steps for building FableAntigravity as an OSS ecosystem. It is not a promise of dates.
+This roadmap describes the next useful steps for building FableAGY as an OSS ecosystem. It is not a promise of dates.
 
 ## Now
 

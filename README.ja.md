@@ -1,7 +1,7 @@
 <div align="center">
-  <img width="280" height="280" alt="FableAntigravity" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
+  <img width="280" height="280" alt="FableAGY" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
 
-  <h1>FableAntigravity</h1>
+  <h1>FableAGY</h1>
 
   <p>
     <strong>Antigravity のための、証拠ベースのワークフローゲート。</strong>
@@ -11,8 +11,8 @@
     <img alt="Antigravity Skill" src="https://img.shields.io/badge/Antigravity-Skill-black?style=for-the-badge" />
     <img alt="Claude Style" src="https://img.shields.io/badge/Claude--style-Guidance-D97745?style=for-the-badge" />
     <img alt="License AGPL-3.0-or-later" src="https://img.shields.io/badge/License-AGPL--3.0--or--later-blue?style=for-the-badge" />
-    <a href="https://github.com/baskduf/FableAntigravity/actions/workflows/ci.yml">
-      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAntigravity/ci.yml?branch=main&label=CI&style=for-the-badge" />
+    <a href="https://github.com/baskduf/FableAGY/actions/workflows/ci.yml">
+      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAGY/ci.yml?branch=main&label=CI&style=for-the-badge" />
     </a>
   </p>
 
@@ -27,11 +27,11 @@
 
 ---
 
-FableAntigravity は、Antigravity の作業に Fable 風の運用習慣を追加する Antigravity プラグインです。先に調査し、目標を追跡し、根拠を残し、レビュー finding を閉じ、完了と言う前に検証する流れを作ります。
+FableAGY は、Antigravity の作業に Fable 風の運用習慣を追加する Antigravity プラグインです。先に調査し、目標を追跡し、根拠を残し、レビュー finding を閉じ、完了と言う前に検証する流れを作ります。
 
 少しの手順よりも、手順の抜け漏れのコストが大きい作業で役に立ちます。
 
-> FableAntigravity は Fable 5 モデルを複製、解放、置換するものではありません。
+> FableAGY は Fable 5 モデルを複製、解放、置換するものではありません。
 > モデルの重み、コンテキスト長、学習内容、隠れた安全システムは変更できません。
 > Antigravity-native なワークフロー指針、ローカル ledger、例、coverage accounting、任意の routing ドキュメントを提供するだけです。
 
@@ -41,10 +41,10 @@ FableAntigravity は、Antigravity の作業に Fable 風の運用習慣を追�
 
 ```bash
 # リポジトリをクローンする
-git clone https://github.com/JazzuLu/FableCodex.git
+git clone https://github.com/JazzuLu/FableAGY.git
 
 # agy CLI経由でプラグインをインストールする
-agy plugin install ./FableCodex
+agy plugin install ./FableAGY
 ```
 
 Antigravity を再起動してから、プロンプトで skill を呼び出します。
@@ -133,7 +133,7 @@ unit test を実行し、残るリスクを報告してください。
 長い作業では、helper が `.agy-fable5/goals.json` にローカル状態を保存します。
 
 ```bash
-export PATH="$PWD/plugins/agy-fable5/bin:$PATH"
+export PATH="$PWD/bin:$PATH"
 
 agy-fable5 goals create --brief "Migration" \
   --goal "inspect::現在の動作とテストを確認する" \
@@ -219,37 +219,37 @@ bin/agy-fable5 status
 
 ```bash
 # リポジトリをクローンする
-git clone https://github.com/JazzuLu/FableCodex.git
+git clone https://github.com/JazzuLu/FableAGY.git
 
 # agy CLI経由でプラグインをインストールする
-agy plugin install ./FableCodex
+agy plugin install ./FableAGY
 ```
 
 開発版:
 
 ```bash
 # リポジトリをクローンする
-git clone https://github.com/JazzuLu/FableCodex.git
+git clone https://github.com/JazzuLu/FableAGY.git
 
 # agy CLI経由でプラグインをインストールする
-agy plugin install ./FableCodex
+agy plugin install ./FableAGY
 ```
 
 ローカル開発:
 
 ```bash
 # リポジトリをクローンする
-git clone https://github.com/JazzuLu/FableCodex.git
+git clone https://github.com/JazzuLu/FableAGY.git
 
 # agy CLI経由でプラグインをインストールする
-agy plugin install ./FableCodex
+agy plugin install ./FableAGY
 ```
 
 プラグインをインストールまたは更新した後は Antigravity を再起動してください。
 
 ## ローカル状態
 
-FableAntigravity はローカル作業状態を `.agy-fable5/` 配下に書き込みます。
+FableAGY はローカル作業状態を `.agy-fable5/` 配下に書き込みます。
 
 - `goals.json`: 現在の goal plan と evidence。
 - `findings.json`: レビュー finding と closeout evidence。
@@ -298,7 +298,7 @@ python3 -m unittest discover -s tests -v
 
 ## 認知
 
-- FableAntigravity は [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686) に登録されました。
+- FableAGY は [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686) に登録されました。
 
 ## ライセンス
 

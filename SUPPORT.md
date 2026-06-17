@@ -1,6 +1,6 @@
 # Support
 
-FableAntigravity is community-supported.
+FableAGY is community-supported.
 
 ## Where To Ask
 

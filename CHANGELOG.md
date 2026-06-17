@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to FableAntigravity should be documented here.
+All notable changes to FableAGY should be documented here.
 
 This project uses a lightweight changelog format:
 

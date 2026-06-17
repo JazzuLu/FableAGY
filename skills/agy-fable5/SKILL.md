@@ -19,10 +19,15 @@ Use this skill to translate Fable-style behavior into Antigravity behavior. It d
 
 ## Workflow
 
-1. Classify the request.
-   - For "make Antigravity work like Fable", use the operating loop below.
-   - For "fablize", "VFF", "Value-for-Fable", or cost-efficient Fable-style work, read `references/task-routing.md` and `references/operating-structure.md`.
-   - For "convert this Claude/Fable prompt to Antigravity", read `references/fable-to-codex-map.md`.
+1. Classify the request and select the execution mode (Routing):
+   - **Simple Mode (Default/Light Loop)**:
+     - *Use when*: The task is a simple one-step edit, a factual concept/coding answer, low-risk documentation nit, or clean refactoring of a single file without dependencies.
+     - *Execution*: Keep the normal Antigravity loop. Analyze the query, execute the change, and test directly. **Do not** create `.agy-fable5/` goal plans or findings.
+   - **Complex Mode (Durable Goal & Findings Ledger Loop)**:
+     - *Use when*: The task is complex, multi-step (e.g., migrating configurations, rewriting multiple modules), requires non-obvious debugging/reproduction, or demands a paranoid code review.
+     - *Execution*: Force-initiate the Fable-style agent loop. Run `agy-fable5 goals create` to list explicit subgoals, progress via `next`, register code review findings to block goal checkpoints, and run `findings gate` before final completion.
+   - *References*: Read `references/task-routing.md` and `references/operating-structure.md` for cost-efficient routing guidelines.
+   - For "convert this Claude/Fable prompt to Antigravity", read `references/fable-to-antigravity-map.md`.
    - For "make this 100% covered" or "how close is this to Fable 5", read `references/coverage-matrix.md` and use `scripts/fable_coverage.py` when the source prompt file is available.
    - For "use the actual Fable model in Antigravity", read `references/provider-bridge.md` and verify model availability, API access, and Antigravity provider support before editing config.
    - For "make this durable", create or update the closest suitable `AGENTS.md` or a repo/user skill instead of pasting a huge prompt into a single chat.
@@ -91,7 +96,7 @@ Use the smallest durable surface that fits:
 
 - Read `references/task-routing.md` when choosing which Fable-like discipline to apply.
 - Read `references/operating-structure.md` when applying VFF-style communication, diagnosis, cost-aware routing, or 2-pass review.
-- Read `references/fable-to-codex-map.md` when adapting Claude/Fable prompt sections or tool names.
+- Read `references/fable-to-antigravity-map.md` when adapting Claude/Fable prompt sections or tool names.
 - Read `references/coverage-matrix.md` when measuring section-level Fable 5 coverage or deciding what still needs adaptation.
 - Read `references/currentness-safety.md` when the task involves search, citations, copyright, high-stakes advice, refusals, wellbeing, or current facts.
 - Read `references/artifact-and-tooling.md` when adapting computer use, files, artifacts, package management, image search, generated apps, or Claude tool schemas.

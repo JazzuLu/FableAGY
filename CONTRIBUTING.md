@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping improve FableAntigravity. This project is a Antigravity-native workflow plugin, so contributions should preserve its main boundary: it can improve Antigravity operating habits, but it must not claim to unlock or reproduce the Fable 5 model.
+Thanks for helping improve FableAGY. This project is a Antigravity-native workflow plugin, so contributions should preserve its main boundary: it can improve Antigravity operating habits, but it must not claim to unlock or reproduce the Fable 5 model.
 
 ## Good First Contributions
 

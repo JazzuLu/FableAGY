@@ -31,7 +31,6 @@ class ScriptTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls) -> None:
         cls.fable_coverage = load_script("fable_coverage")
-        cls.agy_findings = load_script("agy_findings")
         cls.make_litellm_config = load_script("make_litellm_config")
 
     def test_manifest_json_files_are_valid(self) -> None:
@@ -1036,6 +1035,58 @@ class ScriptTests(unittest.TestCase):
             strict_gate = run(findings_script, "gate", "--strict")
             self.assertNotEqual(strict_gate.returncode, 0)
             self.assertIn("findings gate failed; 1 blocking findings remain", strict_gate.stdout)
+
+    def test_goal_id_normalization(self) -> None:
+        goals_script = SCRIPTS / "agy_goals.py"
+        findings_script = SCRIPTS / "agy_findings.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp)
+            
+            def run(script, *args):
+                return subprocess.run(
+                    [sys.executable, str(script)] + list(args),
+                    cwd=cwd,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+
+            # Create plan
+            run(goals_script, "create", "--brief", "Norm", "--goal", "first::G001 goal", "--goal", "second::G002 goal")
+            run(goals_script, "next") # G001 in_progress
+            
+            # Loose matching like "part2" should fail now
+            bad_norm = run(findings_script, "add", "--title", "nit", "--evidence", "e", "--goal", "part2")
+            self.assertNotEqual(bad_norm.returncode, 0)
+            self.assertIn("does not exist in the active plan", bad_norm.stderr)
+
+            # Add finding to g1 (should normalize to G001)
+            added = run(findings_script, "add", "--title", "nit", "--evidence", "e", "--goal", "g1")
+            self.assertEqual(added.returncode, 0)
+            self.assertIn("goal=G001", added.stdout)
+
+            # Try to checkpoint g1, should fail because g1 (which normalized to G001) has F001 open
+            blocked = run(goals_script, "checkpoint", "--id", "g1", "--status", "complete", "--evidence", "done")
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("G001 requires findings gate", blocked.stderr)
+
+            # Test case-insensitivity: check if g1 and G001 are matched correctly
+            # Resolve finding F001 first
+            res = run(findings_script, "resolve", "--id", "F001", "--evidence", "fixed", "--verify-evidence", "verified")
+            self.assertEqual(res.returncode, 0)
+
+            # Add a low severity finding to G001
+            added_low = run(findings_script, "add", "--title", "low finding", "--evidence", "e2", "--severity", "low", "--goal", "g1")
+            self.assertEqual(added_low.returncode, 0)
+
+            # Checkpoint with --strict should fail due to low finding
+            checkpoint_fail = run(goals_script, "checkpoint", "--id", "g1", "--status", "complete", "--evidence", "done", "--strict")
+            self.assertNotEqual(checkpoint_fail.returncode, 0)
+            self.assertIn("G001 requires findings gate", checkpoint_fail.stderr)
+
+            # Checkpoint without --strict should pass
+            checkpoint_pass = run(goals_script, "checkpoint", "--id", "g1", "--status", "complete", "--evidence", "done")
+            self.assertEqual(checkpoint_pass.returncode, 0)
 
 
 if __name__ == "__main__":

@@ -40,15 +40,33 @@ def read_json(path: Path, label: str) -> dict[str, Any]:
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
     STATE_DIR.mkdir(exist_ok=True)
+    try:
+        original_mode = os.stat(path).st_mode & 0o777
+    except FileNotFoundError:
+        try:
+            current_umask = os.umask(0)
+            os.umask(current_umask)
+            original_mode = 0o666 & ~current_umask
+        except Exception:
+            original_mode = 0o644
+
     fd, temp_path = tempfile.mkstemp(dir=STATE_DIR, prefix=path.name + ".tmp")
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as handle:
             json.dump(data, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
+        os.chmod(temp_path, original_mode)
         os.replace(temp_path, path)
     except Exception as exc:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
         if os.path.exists(temp_path):
-            os.unlink(temp_path)
+            try:
+                os.unlink(temp_path)
+            except OSError:
+                pass
         raise exc
 
 
@@ -60,9 +78,10 @@ def append_event(event: str, **fields: Any) -> None:
 
 
 def load_findings() -> dict[str, Any]:
-    if not FINDINGS_FILE.exists():
+    try:
+        data = read_json(FINDINGS_FILE, "findings ledger")
+    except FileNotFoundError:
         return {"created": now(), "findings": []}
-    data = read_json(FINDINGS_FILE, "findings ledger")
     data.setdefault("findings", [])
     return data
 
@@ -73,9 +92,28 @@ def save_findings(data: dict[str, Any]) -> None:
 
 
 def load_goals() -> dict[str, Any] | None:
-    if not GOALS_FILE.exists():
+    try:
+        return read_json(GOALS_FILE, "goal plan")
+    except FileNotFoundError:
         return None
-    return read_json(GOALS_FILE, "goal plan")
+
+
+def normalize_goal_id(goal_id: str, goals_data: dict[str, Any] | None) -> str:
+    if not goal_id or not goals_data:
+        return goal_id
+    goal_id_clean = goal_id.strip().upper()
+    for goal in goals_data.get("goals", []):
+        g_id = goal.get("id", "").upper()
+        if g_id == goal_id_clean:
+            return str(goal.get("id"))
+    match = re.fullmatch(r"(?:GOAL|STORY|G)?\s*(\d+)", goal_id_clean)
+    if match:
+        val = int(match.group(1))
+        for goal in goals_data.get("goals", []):
+            match_g = re.search(r"\d+", goal.get("id", "").upper())
+            if match_g and int(match_g.group(0)) == val:
+                return str(goal.get("id"))
+    sys.exit(f"agy-fable5: goal '{goal_id}' does not exist in the active plan.")
 
 
 def active_goal_id() -> str:
@@ -133,12 +171,15 @@ def format_finding(finding: dict[str, Any]) -> str:
 def cmd_add(args: argparse.Namespace) -> None:
     data = load_findings()
     finding_id = next_finding_id(data["findings"])
-    goal = args.goal.strip() if args.goal is not None else active_goal_id()
+    
+    goals_data = load_goals()
+    raw_goal = args.goal.strip() if args.goal is not None else active_goal_id()
+    goal = normalize_goal_id(raw_goal, goals_data)
+    
     title = require_text(args.title, "--title")
     evidence = require_text(args.evidence, "--evidence")
 
     # Validate that target goal is not complete
-    goals_data = load_goals()
     if goals_data and goal:
         target_goal = next((g for g in goals_data.get("goals", []) if g.get("id") == goal), None)
         if target_goal and target_goal.get("status") == "complete":
@@ -179,7 +220,10 @@ def cmd_list(args: argparse.Namespace) -> None:
     if args.status:
         findings = [finding for finding in findings if finding.get("status") == args.status]
     if args.goal:
-        findings = [finding for finding in findings if finding.get("goal") == args.goal]
+        goals_data = load_goals()
+        goal = normalize_goal_id(args.goal, goals_data)
+        goal_upper = goal.upper().strip()
+        findings = [finding for finding in findings if str(finding.get("goal", "")).upper().strip() == goal_upper]
 
     if not findings:
         print("agy-fable5: no findings")
@@ -201,7 +245,10 @@ def cmd_next(args: argparse.Namespace) -> None:
     data = load_findings()
     findings = [finding for finding in data["findings"] if finding.get("status") == "open"]
     if args.goal:
-        findings = [finding for finding in findings if finding.get("goal") == args.goal]
+        goals_data = load_goals()
+        goal = normalize_goal_id(args.goal, goals_data)
+        goal_upper = goal.upper().strip()
+        findings = [finding for finding in findings if str(finding.get("goal", "")).upper().strip() == goal_upper]
     if not findings:
         print("agy-fable5: no open findings")
         return
@@ -293,10 +340,15 @@ def cmd_gate(args: argparse.Namespace) -> None:
     blocking_statuses = OPEN_STATUSES if args.allow_blocked else BLOCKING_STATUSES
     blocking_severities = {"low", "medium", "high", "critical"} if args.strict else {"medium", "high", "critical"}
     
+    goals_data = load_goals()
+    goal = normalize_goal_id(args.goal, goals_data) if args.goal else ""
+    goal_upper = goal.upper().strip() if goal else ""
+    
     blockers = []
     warnings = []
     for finding in data["findings"]:
-        if finding.get("status") in blocking_statuses and (not args.goal or finding.get("goal") == args.goal):
+        f_goal_upper = str(finding.get("goal", "")).upper().strip()
+        if finding.get("status") in blocking_statuses and (not goal or f_goal_upper == goal_upper):
             sev = finding.get("severity", "medium").lower()
             if sev in blocking_severities:
                 blockers.append(finding)
@@ -317,7 +369,7 @@ def cmd_gate(args: argparse.Namespace) -> None:
             print(f"  {format_finding(finding)}")
         sys.exit(1)
 
-    scope = f" for {args.goal}" if args.goal else ""
+    scope = f" for {goal}" if goal else ""
     print(f"agy-fable5: findings gate passed{scope}")
 
 
@@ -383,6 +435,56 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
+def run_with_lock(lock_path: Path, func, *args, **kwargs) -> Any:
+    import time
+    try:
+        import fcntl
+    except ImportError:
+        try:
+            import msvcrt
+        except ImportError:
+            return func(*args, **kwargs)
+        else:
+            lock_file = open(lock_path, "a", encoding="utf-8")
+            start_time = time.time()
+            while True:
+                try:
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.time() - start_time > 5.0:
+                        sys.exit("agy-fable5: timeout waiting for database lock. Another agent session might be active.")
+                    time.sleep(0.1)
+            try:
+                return func(*args, **kwargs)
+            finally:
+                try:
+                    lock_file.seek(0)
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+                lock_file.close()
+    else:
+        lock_file = open(lock_path, "a", encoding="utf-8")
+        start_time = time.time()
+        while True:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.time() - start_time > 5.0:
+                    sys.exit("agy-fable5: timeout waiting for database lock. Another agent session might be active.")
+                time.sleep(0.1)
+        try:
+            return func(*args, **kwargs)
+        finally:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+            lock_file.close()
+
+
 def main() -> int:
     args = build_parser().parse_args()
     handlers = {
@@ -396,7 +498,10 @@ def main() -> int:
         "gate": cmd_gate,
         "status": cmd_status,
     }
-    handlers[args.command](args)
+
+    STATE_DIR.mkdir(exist_ok=True)
+    lock_path = STATE_DIR / "fable5.lock"
+    run_with_lock(lock_path, handlers[args.command], args)
     return 0
 
 

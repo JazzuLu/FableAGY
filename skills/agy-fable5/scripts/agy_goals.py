@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import tempfile
 from datetime import datetime, timezone
@@ -42,15 +43,33 @@ def read_json(path: Path, label: str) -> dict[str, Any]:
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
     STATE_DIR.mkdir(exist_ok=True)
+    try:
+        original_mode = os.stat(path).st_mode & 0o777
+    except FileNotFoundError:
+        try:
+            current_umask = os.umask(0)
+            os.umask(current_umask)
+            original_mode = 0o666 & ~current_umask
+        except Exception:
+            original_mode = 0o644
+
     fd, temp_path = tempfile.mkstemp(dir=STATE_DIR, prefix=path.name + ".tmp")
     try:
         with os.fdopen(fd, 'w', encoding='utf-8') as handle:
             json.dump(data, handle, ensure_ascii=False, indent=2)
             handle.write("\n")
+        os.chmod(temp_path, original_mode)
         os.replace(temp_path, path)
     except Exception as exc:
+        try:
+            os.close(fd)
+        except OSError:
+            pass
         if os.path.exists(temp_path):
-            os.unlink(temp_path)
+            try:
+                os.unlink(temp_path)
+            except OSError:
+                pass
         raise exc
 
 
@@ -62,9 +81,28 @@ def append_event(event: str, **fields: Any) -> None:
 
 
 def load_plan() -> dict[str, Any]:
-    if not GOALS_FILE.exists():
+    try:
+        return read_json(GOALS_FILE, "goal plan")
+    except FileNotFoundError:
         sys.exit("agy-fable5: no goal plan. Run `create` from the repo root first.")
-    return read_json(GOALS_FILE, "goal plan")
+
+
+def normalize_goal_id(goal_id: str, goals_data: dict[str, Any] | None) -> str:
+    if not goal_id or not goals_data:
+        return goal_id
+    goal_id_clean = goal_id.strip().upper()
+    for goal in goals_data.get("goals", []):
+        g_id = goal.get("id", "").upper()
+        if g_id == goal_id_clean:
+            return str(goal.get("id"))
+    match = re.fullmatch(r"(?:GOAL|STORY|G)?\s*(\d+)", goal_id_clean)
+    if match:
+        val = int(match.group(1))
+        for goal in goals_data.get("goals", []):
+            match_g = re.search(r"\d+", goal.get("id", "").upper())
+            if match_g and int(match_g.group(0)) == val:
+                return str(goal.get("id"))
+    sys.exit(f"agy-fable5: goal '{goal_id}' does not exist in the active plan.")
 
 
 def parse_goal(raw: str, index: int) -> dict[str, Any]:
@@ -110,16 +148,17 @@ def archive_findings_for_force() -> None:
     )
 
 
-def blocking_findings(goal_id: str | None = None) -> list[dict[str, Any]]:
+def blocking_findings(goal_id: str | None = None, strict: bool = False) -> list[dict[str, Any]]:
     if not FINDINGS_FILE.exists():
         return []
     data = read_json(FINDINGS_FILE, "findings ledger")
+    blocking_severities = {"low", "medium", "high", "critical"} if strict else {"medium", "high", "critical"}
     return [
         finding
         for finding in data.get("findings", [])
         if finding.get("status") in BLOCKING_FINDING_STATUSES
-        and finding.get("severity", "medium").lower() in BLOCKING_SEVERITIES
-        and (goal_id is None or finding.get("goal") == goal_id)
+        and finding.get("severity", "medium").lower() in blocking_severities
+        and (goal_id is None or str(finding.get("goal", "")).upper().strip() == str(goal_id).upper().strip())
     ]
 
 
@@ -184,11 +223,12 @@ def cmd_next(_: argparse.Namespace) -> None:
 
 def cmd_checkpoint(args: argparse.Namespace) -> None:
     plan = load_plan()
-    goal = next((item for item in plan["goals"] if item["id"] == args.id), None)
+    goal_id = normalize_goal_id(args.id, plan)
+    goal = next((item for item in plan["goals"] if item["id"] == goal_id), None)
     if goal is None:
         sys.exit(f"agy-fable5: unknown goal id {args.id}.")
     if goal["status"] != "in_progress":
-        sys.exit(f"agy-fable5: {args.id} is {goal['status']}; activate it with `next` first.")
+        sys.exit(f"agy-fable5: {goal_id} is {goal['status']}; activate it with `next` first.")
 
     evidence = args.evidence.strip()
     verify_cmd = args.verify_cmd.strip()
@@ -201,7 +241,7 @@ def cmd_checkpoint(args: argparse.Namespace) -> None:
         if is_final:
             if not (verify_cmd and verify_evidence):
                 sys.exit("agy-fable5: final story requires --verify-cmd and --verify-evidence.")
-            findings = blocking_findings()
+            findings = blocking_findings(strict=args.strict)
             if findings:
                 ids = ", ".join(str(finding.get("id", "?")) for finding in findings)
                 sys.exit(
@@ -209,7 +249,7 @@ def cmd_checkpoint(args: argparse.Namespace) -> None:
                     f"{len(findings)} blocking findings remain ({ids})."
                 )
         else:
-            goal_findings = blocking_findings(goal_id=goal["id"])
+            goal_findings = blocking_findings(goal_id=goal["id"], strict=args.strict)
             if goal_findings:
                 ids = ", ".join(str(finding.get("id", "?")) for finding in goal_findings)
                 sys.exit(
@@ -278,9 +318,61 @@ def build_parser() -> argparse.ArgumentParser:
     checkpoint.add_argument("--evidence", default="")
     checkpoint.add_argument("--verify-cmd", dest="verify_cmd", default="")
     checkpoint.add_argument("--verify-evidence", dest="verify_evidence", default="")
+    checkpoint.add_argument("--strict", action="store_true", help="Fail checkpoint even on low severity findings.")
 
     sub.add_parser("status")
     return parser
+
+
+def run_with_lock(lock_path: Path, func, *args, **kwargs) -> Any:
+    import time
+    try:
+        import fcntl
+    except ImportError:
+        try:
+            import msvcrt
+        except ImportError:
+            return func(*args, **kwargs)
+        else:
+            lock_file = open(lock_path, "a", encoding="utf-8")
+            start_time = time.time()
+            while True:
+                try:
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_NBLCK, 1)
+                    break
+                except OSError:
+                    if time.time() - start_time > 5.0:
+                        sys.exit("agy-fable5: timeout waiting for database lock. Another agent session might be active.")
+                    time.sleep(0.1)
+            try:
+                return func(*args, **kwargs)
+            finally:
+                try:
+                    lock_file.seek(0)
+                    msvcrt.locking(lock_file.fileno(), msvcrt.LK_UNLCK, 1)
+                except OSError:
+                    pass
+                  # Ignore errors on unlock
+                lock_file.close()
+    else:
+        lock_file = open(lock_path, "a", encoding="utf-8")
+        start_time = time.time()
+        while True:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except BlockingIOError:
+                if time.time() - start_time > 5.0:
+                    sys.exit("agy-fable5: timeout waiting for database lock. Another agent session might be active.")
+                time.sleep(0.1)
+        try:
+            return func(*args, **kwargs)
+        finally:
+            try:
+                fcntl.flock(lock_file.fileno(), fcntl.LOCK_UN)
+            except OSError:
+                pass
+            lock_file.close()
 
 
 def main() -> int:
@@ -291,7 +383,10 @@ def main() -> int:
         "checkpoint": cmd_checkpoint,
         "status": cmd_status,
     }
-    handlers[args.command](args)
+
+    STATE_DIR.mkdir(exist_ok=True)
+    lock_path = STATE_DIR / "fable5.lock"
+    run_with_lock(lock_path, handlers[args.command], args)
     return 0
 
 

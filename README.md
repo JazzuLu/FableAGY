@@ -1,7 +1,7 @@
 <div align="center">
-  <img width="280" height="280" alt="FableAntigravity" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
+  <img width="280" height="280" alt="FableAGY" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
 
-  <h1>FableAntigravity</h1>
+  <h1>FableAGY</h1>
 
   <p>
     <strong>Evidence-based workflow gates for Antigravity.</strong>
@@ -11,8 +11,8 @@
     <img alt="Antigravity Skill" src="https://img.shields.io/badge/Antigravity-Skill-black?style=for-the-badge" />
     <img alt="Claude Style" src="https://img.shields.io/badge/Claude--style-Guidance-D97745?style=for-the-badge" />
     <img alt="License AGPL-3.0-or-later" src="https://img.shields.io/badge/License-AGPL--3.0--or--later-blue?style=for-the-badge" />
-    <a href="https://github.com/baskduf/FableAntigravity/actions/workflows/ci.yml">
-      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAntigravity/ci.yml?branch=main&label=CI&style=for-the-badge" />
+    <a href="https://github.com/baskduf/FableAGY/actions/workflows/ci.yml">
+      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAGY/ci.yml?branch=main&label=CI&style=for-the-badge" />
     </a>
   </p>
 
@@ -27,11 +27,11 @@
 
 ---
 
-FableAntigravity is an Antigravity plugin that adds Fable-inspired operating habits to Antigravity work: inspect first, track goals, record evidence, close review findings, and verify before claiming completion.
+FableAGY is an Antigravity plugin that adds Fable-inspired operating habits to Antigravity work: inspect first, track goals, record evidence, close review findings, and verify before claiming completion.
 
 It is useful when the cost of a missed step is higher than the cost of a little process.
 
-> FableAntigravity does **not** clone, unlock, or replace the Fable 5 model.
+> FableAGY does **not** clone, unlock, or replace the Fable 5 model.
 > It cannot change model weights, context length, training, or hidden safety systems.
 > It only provides Antigravity-native workflow guidance, local ledgers, examples, coverage accounting, and optional routing docs.
 
@@ -41,10 +41,10 @@ Install the stable release:
 
 ```bash
 # Clone the repository
-git clone https://github.com/JazzuLu/FableCodex.git
+git clone https://github.com/JazzuLu/FableAGY.git
 
 # Install the plugin via agy CLI
-agy plugin install ./FableCodex
+agy plugin install ./FableAGY
 ```
 
 Restart Antigravity, then ask for the skill in your prompt:
@@ -133,7 +133,7 @@ Reproduce it first, keep multiple hypotheses, gather disconfirming evidence, the
 For longer work, the helper stores local state in `.agy-fable5/goals.json`.
 
 ```bash
-export PATH="$PWD/plugins/agy-fable5/bin:$PATH"
+export PATH="$PWD/bin:$PATH"
 
 agy-fable5 goals create --brief "Migration" \
   --goal "inspect::Find current behavior and tests" \
@@ -218,19 +218,19 @@ bin/agy-fable5 status
 To install the plugin from GitHub:
 
 ```bash
-agy plugin install https://github.com/JazzuLu/FableCodex
+agy plugin install https://github.com/JazzuLu/FableAGY
 ```
 
 For local development:
 
 ```bash
-git clone https://github.com/JazzuLu/FableCodex.git
-agy plugin install ./FableCodex
+git clone https://github.com/JazzuLu/FableAGY.git
+agy plugin install ./FableAGY
 ```
 
 ## Local State
 
-FableAntigravity writes local task state under `.agy-fable5/`:
+FableAGY writes local task state under `.agy-fable5/`:
 
 - `goals.json`: current goal plan and evidence.
 - `findings.json`: review findings and closeout evidence.
@@ -267,6 +267,22 @@ Run the stdlib-only test suite:
 python3 -m unittest discover -s tests -v
 ```
 
+## Methodological Comparison (Value Proposition)
+
+FableAGY (`agy-fable5`), GStack, and Superpowers Skills serve different layers in the AI agentic software engineering ecosystem:
+
+| Layer / Dimension | GStack (Macro Team Lifecycle) | Superpowers (Micro Coding Discipline) | FableAGY (Stateful Gate Check) |
+| --- | --- | --- | --- |
+| **Primary Scope** | **Role-based governance & workflow gates** (Think, Plan, Build, Review, Test, Ship, Reflect) | **In-turn single-agent coding discipline** (Brainstorming spec, writing TDD tests, systematic debugging) | **Cross-turn stateful task database & quality gates** (Evidence checkpoints, findings locks) |
+| **Dependencies** | Heavy (requires Node, npm, global setups, Playwright for visual tests) | Medium (requires node scripts, nested subagents execution) | **Zero (pure Python standard library only)** |
+| **QA Approach** | Playwright visual regressions & CI gates | Test-Driven Development (TDD) red-green loops | **Findings-driven gates** (resolve all registered review nits before finishing) |
+| **Local State** | Stateless or session-based context | In-turn session context | **Durable file-based database** (`.agy-fable5/`) |
+
+### Why use FableAGY?
+* **Minimalist & Zero-Dependency**: Runs instantly anywhere (including bare VMs and CI environments) without complex node package managers or environment setups.
+* **Findings-Driven Quality Checks**: TDD is often too high-friction for AI writing, configuration, or legacy refactoring. FableAGY blocks checkpoints based on explicit review findings, providing a pragmatical QA gate for any type of task.
+* **Multi-Turn Durability**: Preserves goal progress and findings across terminal restarts or agent session context limits.
+
 ## Source Notes
 
 This is an Antigravity-native adaptation inspired by:
@@ -279,7 +295,7 @@ It paraphrases and adapts workflow ideas instead of reproducing source prompts o
 
 ## Recognition
 
-- FableAntigravity was listed in [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686).
+- FableAGY was listed in [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686).
 
 ## License
 

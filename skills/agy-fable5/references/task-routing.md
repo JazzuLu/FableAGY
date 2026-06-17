@@ -18,7 +18,7 @@ This reference adapts the useful procedural ideas from `fablize` and `value-for-
 
 Use `scripts/agy_goals.py` when there are multiple dependent stories and the task benefits from resume-safe state.
 
-For user-facing terminal use from a checkout, add `plugins/agy-fable5/bin` to `PATH` and use `agy-fable5 goals`.
+For user-facing terminal use from a checkout, add `bin` to `PATH` and use `agy-fable5 goals`.
 
 Example:
 
@@ -44,7 +44,7 @@ Rules:
 
 Use `scripts/agy_findings.py` when review or verification produces evidence-backed issues that must not be lost before final completion.
 
-For user-facing terminal use from a checkout, add `plugins/agy-fable5/bin` to `PATH` and use `agy-fable5 findings`.
+For user-facing terminal use from a checkout, add `bin` to `PATH` and use `agy-fable5 findings`.
 
 Example:
 

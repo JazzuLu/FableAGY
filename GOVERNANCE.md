@@ -1,6 +1,6 @@
 # Governance
 
-FableAntigravity is maintained as a small, pragmatic OSS project. The governance model is intentionally lightweight until the contributor base grows.
+FableAGY is maintained as a small, pragmatic OSS project. The governance model is intentionally lightweight until the contributor base grows.
 
 ## Roles
 
@@ -32,5 +32,5 @@ A release should have:
 
 ## Project Boundaries
 
-FableAntigravity may provide Antigravity skills, examples, tests, docs, and optional provider-bridge guidance. It should not ship hidden credentials, claim unavailable model access, impersonate another provider, or copy large protected prompt text.
+FableAGY may provide Antigravity skills, examples, tests, docs, and optional provider-bridge guidance. It should not ship hidden credentials, claim unavailable model access, impersonate another provider, or copy large protected prompt text.
 

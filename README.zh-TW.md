@@ -1,7 +1,7 @@
 <div align="center">
-  <img width="280" height="280" alt="FableAntigravity" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
+  <img width="280" height="280" alt="FableAGY" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
 
-  <h1>FableAntigravity</h1>
+  <h1>FableAGY</h1>
 
   <p>
     <strong>給 Antigravity 使用的證據導向工作流程關卡。</strong>
@@ -11,8 +11,8 @@
     <img alt="Antigravity Skill" src="https://img.shields.io/badge/Antigravity-Skill-black?style=for-the-badge" />
     <img alt="Claude Style" src="https://img.shields.io/badge/Claude--style-Guidance-D97745?style=for-the-badge" />
     <img alt="License AGPL-3.0-or-later" src="https://img.shields.io/badge/License-AGPL--3.0--or--later-blue?style=for-the-badge" />
-    <a href="https://github.com/baskduf/FableAntigravity/actions/workflows/ci.yml">
-      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAntigravity/ci.yml?branch=main&label=CI&style=for-the-badge" />
+    <a href="https://github.com/baskduf/FableAGY/actions/workflows/ci.yml">
+      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAGY/ci.yml?branch=main&label=CI&style=for-the-badge" />
     </a>
   </p>
 
@@ -27,11 +27,11 @@
 
 ---
 
-FableAntigravity 是一個 Antigravity 外掛，會把 Fable 風格的工作習慣加入 Antigravity 流程：先檢查、追蹤目標、留下證據、關閉 review finding，並在宣稱完成前完成驗證。
+FableAGY 是一個 Antigravity 外掛，會把 Fable 風格的工作習慣加入 Antigravity 流程：先檢查、追蹤目標、留下證據、關閉 review finding，並在宣稱完成前完成驗證。
 
 當「漏掉一步」的代價高於「多一點流程」的代價時，它特別有用。
 
-> FableAntigravity 不會複製、解鎖或取代 Fable 5 模型。
+> FableAGY 不會複製、解鎖或取代 Fable 5 模型。
 > 它不能改變模型權重、上下文長度、訓練內容或隱藏的安全系統。
 > 它只提供 Antigravity-native 的工作流程指引、本地 ledger、範例、coverage accounting，以及選用的 routing 文件。
 
@@ -41,10 +41,10 @@ FableAntigravity 是一個 Antigravity 外掛，會把 Fable 風格的工作習�
 
 ```bash
 # 複製倉庫
-git clone https://github.com/JazzuLu/FableCodex.git
+git clone https://github.com/JazzuLu/FableAGY.git
 
 # 透過 agy CLI 安裝插件
-agy plugin install ./FableCodex
+agy plugin install ./FableAGY
 ```
 
 重新啟動 Antigravity，然後在提示詞中呼叫這個 skill：
@@ -133,7 +133,7 @@ agy plugin install ./FableCodex
 對較長的工作，helper 會把本地狀態存到 `.agy-fable5/goals.json`。
 
 ```bash
-export PATH="$PWD/plugins/agy-fable5/bin:$PATH"
+export PATH="$PWD/bin:$PATH"
 
 agy-fable5 goals create --brief "Migration" \
   --goal "inspect::確認目前行為和測試" \
@@ -218,19 +218,19 @@ bin/agy-fable5 status
 從 GitHub 安裝外掛程式：
 
 ```bash
-agy plugin install https://github.com/JazzuLu/FableCodex
+agy plugin install https://github.com/JazzuLu/FableAGY
 ```
 
 本地開發安裝：
 
 ```bash
-git clone https://github.com/JazzuLu/FableCodex.git
-agy plugin install ./FableCodex
+git clone https://github.com/JazzuLu/FableAGY.git
+agy plugin install ./FableAGY
 ```
 
 ## 本地狀態
 
-FableAntigravity 會把本地任務狀態寫入 `.agy-fable5/`：
+FableAGY 會把本地任務狀態寫入 `.agy-fable5/`：
 
 - `goals.json`：目前的 goal plan 和 evidence。
 - `findings.json`：review finding 和 closeout evidence。
@@ -279,7 +279,7 @@ python3 -m unittest discover -s tests -v
 
 ## 認可
 
-- FableAntigravity 已在 [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686) 中已收錄。
+- FableAGY 已在 [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686) 中已收錄。
 
 ## 授權
 

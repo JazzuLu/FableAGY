@@ -1,7 +1,7 @@
 <div align="center">
-  <img width="280" height="280" alt="FableAntigravity" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
+  <img width="280" height="280" alt="FableAGY" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
 
-  <h1>FableAntigravity</h1>
+  <h1>FableAGY</h1>
 
   <p>
     <strong>面向 Antigravity 的证据驱动工作流关卡。</strong>
@@ -11,8 +11,8 @@
     <img alt="Antigravity Skill" src="https://img.shields.io/badge/Antigravity-Skill-black?style=for-the-badge" />
     <img alt="Claude Style" src="https://img.shields.io/badge/Claude--style-Guidance-D97745?style=for-the-badge" />
     <img alt="License AGPL-3.0-or-later" src="https://img.shields.io/badge/License-AGPL--3.0--or--later-blue?style=for-the-badge" />
-    <a href="https://github.com/baskduf/FableAntigravity/actions/workflows/ci.yml">
-      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAntigravity/ci.yml?branch=main&label=CI&style=for-the-badge" />
+    <a href="https://github.com/baskduf/FableAGY/actions/workflows/ci.yml">
+      <img alt="CI" src="https://img.shields.io/github/actions/workflow/status/baskduf/FableAGY/ci.yml?branch=main&label=CI&style=for-the-badge" />
     </a>
   </p>
 
@@ -27,11 +27,11 @@
 
 ---
 
-FableAntigravity 是一个 Antigravity 插件，用来把 Fable 风格的工作习惯加入 Antigravity 流程：先检查，再跟踪目标，记录证据，关闭 review finding，并在声称完成前进行验证。
+FableAGY 是一个 Antigravity 插件，用来把 Fable 风格的工作习惯加入 Antigravity 流程：先检查，再跟踪目标，记录证据，关闭 review finding，并在声称完成前进行验证。
 
 当“漏掉一步”的代价高于“多走一点流程”的代价时，它最有价值。
 
-> FableAntigravity 不会复制、解锁或替代 Fable 5 模型。
+> FableAGY 不会复制、解锁或替代 Fable 5 模型。
 > 它不能改变模型权重、上下文长度、训练内容或隐藏的安全系统。
 > 它只提供 Antigravity-native 的工作流指导、本地 ledger、示例、coverage accounting 和可选的 routing 文档。
 
@@ -41,10 +41,10 @@ FableAntigravity 是一个 Antigravity 插件，用来把 Fable 风格的工作�
 
 ```bash
 # 克隆仓库
-git clone https://github.com/JazzuLu/FableCodex.git
+git clone https://github.com/JazzuLu/FableAGY.git
 
 # 通过 agy CLI 安装插件
-agy plugin install ./FableCodex
+agy plugin install ./FableAGY
 ```
 
 重启 Antigravity，然后在提示词中调用这个 skill：
@@ -133,7 +133,7 @@ agy plugin install ./FableCodex
 对于较长任务，helper 会把本地状态存到 `.agy-fable5/goals.json`。
 
 ```bash
-export PATH="$PWD/plugins/agy-fable5/bin:$PATH"
+export PATH="$PWD/bin:$PATH"
 
 agy-fable5 goals create --brief "Migration" \
   --goal "inspect::确认当前行为和测试" \
@@ -218,19 +218,19 @@ bin/agy-fable5 status
 从 GitHub 安装插件：
 
 ```bash
-agy plugin install https://github.com/JazzuLu/FableCodex
+agy plugin install https://github.com/JazzuLu/FableAGY
 ```
 
 本地开发安装：
 
 ```bash
-git clone https://github.com/JazzuLu/FableCodex.git
-agy plugin install ./FableCodex
+git clone https://github.com/JazzuLu/FableAGY.git
+agy plugin install ./FableAGY
 ```
 
 ## 本地状态
 
-FableAntigravity 会把本地任务状态写入 `.agy-fable5/`：
+FableAGY 会把本地任务状态写入 `.agy-fable5/`：
 
 - `goals.json`：当前 goal plan 和 evidence。
 - `findings.json`：review finding 和 closeout evidence。
@@ -267,6 +267,22 @@ skills/agy-fable5/references/provider-bridge.md
 python3 -m unittest discover -s tests -v
 ```
 
+## 方法论对比与价值主张 (Value Proposition)
+
+FableAGY (`agy-fable5`)、GStack 与 Superpowers Skills 在 AI 智能体软件工程生态中处于完全不同的层级：
+
+| 维度 / 框架 | GStack (宏观团队生命周期) | Superpowers (微观编码行为约束) | FableAGY (状态账本与质量门禁) |
+| --- | --- | --- | --- |
+| **主要定位** | **基于角色的团队治理与阶段门禁** (Think, Plan, Build, Review, Test, Ship, Reflect) | **单兵开发行为控制** (脑暴 Spec、写 TDD 单元测试、系统化 Debug) | **跨 turn 的本地持久化任务数据库与卡口检查** (Goal 状态机、Findings 锁) |
+| **外部依赖** | 重度（需 Node、npm 运行时，甚至用于视觉测试的 Playwright 等） | 中度（需 Node 脚本、嵌套子智能体运行等） | **零依赖（纯 Python 标准库实现）** |
+| **QA 质量控制** | Playwright 视觉回归测试与 CI 门禁 | 测试驱动开发 (TDD) 红绿测试循环 | **缺陷驱动门禁** (必须在任务完工前关闭所有已提的 Review Findings) |
+| **本地状态** | 无状态或依赖单次 Session 上下文 | 依赖单次 Session 运行期上下文 | **强状态持久化**（在工作目录 `.agy-fable5/` 下维护 JSON 库） |
+
+### 为什么选择 FableAGY？
+* **极致轻量，即开即用**：零依赖纯 Python 实现，在任意极简虚拟机和 CI 环境中无需安装任何 npm 包即可瞬间运行。
+* **缺陷驱动门禁更务实**：对于 AI 写作、系统配置、复杂重构等难以编写单元测试的场景，TDD 摩擦力过大。FableAGY 通过捕捉缺陷（Findings）并在 Checkpoint 处精准拦截，提供了一条简单高效的品控卡口。
+* **跨会话持久度高**：即便命令行重启或智能体上下文因过长而截断，本地 Goal 进度与 Findings 数据库依然保存完整，便于多轮迭代。
+
 ## 来源说明
 
 这是一个 Antigravity-native 改编，灵感来自：
@@ -279,7 +295,7 @@ python3 -m unittest discover -s tests -v
 
 ## 认可
 
-- FableAntigravity 已在 [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686) 中已收录。
+- FableAGY 已在 [sickn33/antigravity-awesome-skills#686](https://github.com/sickn33/antigravity-awesome-skills/pull/686) 中已收录。
 
 ## 许可证
 

@@ -14,14 +14,14 @@ Status definitions:
 | Source section | Status | Antigravity surface | Decision |
 | --- | --- | --- | --- |
 | `claude_behavior` | adapted | `SKILL.md`, `operating-structure.md` | Preserve portable assistant behavior while obeying active Antigravity instructions. |
-| `claude_behavior > product_information` | adapted | `currentness-safety.md`, `fable-to-codex-map.md` | Verify current OpenAI/Antigravity facts from official sources; avoid stale provider claims. |
+| `claude_behavior > product_information` | adapted | `currentness-safety.md`, `fable-to-antigravity-map.md` | Verify current OpenAI/Antigravity facts from official sources; avoid stale provider claims. |
 | `claude_behavior > refusal_handling` | adapted | `currentness-safety.md`, `SKILL.md` | Use active Antigravity safety policy with brief boundaries and safe alternatives. |
 | `claude_behavior > critical_child_safety_instructions` | adapted | `currentness-safety.md`, active safety policy | Treat child-safety material as high-risk source content; preserve protective boundaries without exposing detection mechanics or reusable harmful scripts. |
 | `claude_behavior > legal_and_financial_advice` | adapted | `currentness-safety.md` | Provide factual context and uncertainty; do not act as a licensed professional. |
 | `claude_behavior > tone_and_formatting` | adapted | `operating-structure.md`, `SKILL.md` | Use direct Antigravity engineering prose and structure only when useful. |
 | `claude_behavior > tone_and_formatting > lists_and_bullets` | adapted | `operating-structure.md` | Prefer readable prose; use bullets/tables for scanability, not filler. |
 | `claude_behavior > user_wellbeing` | adapted | `currentness-safety.md` | Keep support careful and factual; use current crisis/resource lookup when needed. |
-| `claude_behavior > anthropic_reminders` | not_applicable | `fable-to-codex-map.md` | Ignore Anthropic-specific reminders and follow active Antigravity messages. |
+| `claude_behavior > anthropic_reminders` | not_applicable | `fable-to-antigravity-map.md` | Ignore Anthropic-specific reminders and follow active Antigravity messages. |
 | `claude_behavior > evenhandedness` | adapted | `currentness-safety.md` | Attribute contested claims and preserve technical truth when evidence is strong. |
 | `claude_behavior > responding_to_mistakes_and_criticism` | adapted | `operating-structure.md` | Acknowledge concrete errors, fix them, and avoid self-focused replies. |
 | `claude_behavior > knowledge_cutoff` | implemented | `currentness-safety.md`, active web rules | Use active current date and lookup gates for unstable facts. |
@@ -59,10 +59,10 @@ Status definitions:
 | `search_instructions > harmful_content_safety` | adapted | `currentness-safety.md` | Apply active Antigravity/OpenAI safety policy. |
 | `search_instructions > critical_reminders` | adapted | `currentness-safety.md` | Keep the lookup and citation gates near final verification. |
 | `using_image_search_tool` | adapted | `artifact-and-tooling.md`, `currentness-safety.md` | Use image search only when visual evidence matters; use image generation for new raster assets. |
-| `Tool Definitions (full descriptions and parameter schemas)` | not_applicable | `fable-to-codex-map.md` | Do not preserve Claude schemas; map operations to live Antigravity tools. |
-| `Tool Definitions (full descriptions and parameter schemas) > ask_user_input_v0` | adapted | `fable-to-codex-map.md` | Ask concise questions or use the available elicitation tool when present. |
-| `Tool Definitions (full descriptions and parameter schemas) > bash_tool` | implemented | `fable-to-codex-map.md`, `artifact-and-tooling.md` | Use Antigravity shell with scoped commands. |
-| `Tool Definitions (full descriptions and parameter schemas) > create_file` | implemented | `fable-to-codex-map.md`, `artifact-and-tooling.md` | Use `apply_patch` or artifact-specific skills. |
+| `Tool Definitions (full descriptions and parameter schemas)` | not_applicable | `fable-to-antigravity-map.md` | Do not preserve Claude schemas; map operations to live Antigravity tools. |
+| `Tool Definitions (full descriptions and parameter schemas) > ask_user_input_v0` | adapted | `fable-to-antigravity-map.md` | Ask concise questions or use the available elicitation tool when present. |
+| `Tool Definitions (full descriptions and parameter schemas) > bash_tool` | implemented | `fable-to-antigravity-map.md`, `artifact-and-tooling.md` | Use Antigravity shell with scoped commands. |
+| `Tool Definitions (full descriptions and parameter schemas) > create_file` | implemented | `fable-to-antigravity-map.md`, `artifact-and-tooling.md` | Use `apply_patch` or artifact-specific skills. |
 | `Tool Definitions (full descriptions and parameter schemas) > fetch_sports_data` | adapted | `currentness-safety.md` | Use available sports/current-data tools or web sources when required. |
 | `Tool Definitions (full descriptions and parameter schemas) > image_search` | adapted | `artifact-and-tooling.md` | Use web image search when visual references are necessary. |
 | `Tool Definitions (full descriptions and parameter schemas) > message_compose_v1` | unsupported | `artifact-and-tooling.md` | No direct message composer; draft text or use installed connector tools if available. |
@@ -72,13 +72,13 @@ Status definitions:
 | `Tool Definitions (full descriptions and parameter schemas) > recipe_display_v0` | unsupported | `artifact-and-tooling.md` | No recipe widget; provide structured text or files. |
 | `Tool Definitions (full descriptions and parameter schemas) > recommend_claude_apps` | not_applicable | `connectors-and-mcp.md` | Use Antigravity plugin/app discovery, not Claude app recommendations. |
 | `Tool Definitions (full descriptions and parameter schemas) > search_mcp_registry` | adapted | `connectors-and-mcp.md` | Use `tool_search` and plugin install flow when available and appropriate. |
-| `Tool Definitions (full descriptions and parameter schemas) > str_replace` | implemented | `fable-to-codex-map.md` | Use `apply_patch` for manual edits. |
+| `Tool Definitions (full descriptions and parameter schemas) > str_replace` | implemented | `fable-to-antigravity-map.md` | Use `apply_patch` for manual edits. |
 | `Tool Definitions (full descriptions and parameter schemas) > suggest_connectors` | adapted | `connectors-and-mcp.md` | Suggest/install tools only through the active Antigravity plugin flow. |
-| `Tool Definitions (full descriptions and parameter schemas) > view` | implemented | `fable-to-codex-map.md`, `artifact-and-tooling.md` | Use shell reads, image view, Browser, or connector readback. |
+| `Tool Definitions (full descriptions and parameter schemas) > view` | implemented | `fable-to-antigravity-map.md`, `artifact-and-tooling.md` | Use shell reads, image view, Browser, or connector readback. |
 | `Tool Definitions (full descriptions and parameter schemas) > weather_fetch` | adapted | `currentness-safety.md` | Use weather/current-data tools or web sources when needed. |
 | `Tool Definitions (full descriptions and parameter schemas) > web_fetch` | implemented | `currentness-safety.md` | Open exact URLs or use primary connectors. |
 | `Tool Definitions (full descriptions and parameter schemas) > web_search` | implemented | `currentness-safety.md` | Use web search for unstable facts and explicit lookup requests. |
-| `Identity Preamble` | not_applicable | `SKILL.md`, `fable-to-codex-map.md` | Do not claim Claude/Fable identity unless the active provider truly is that system. |
+| `Identity Preamble` | not_applicable | `SKILL.md`, `fable-to-antigravity-map.md` | Do not claim Claude/Fable identity unless the active provider truly is that system. |
 | `anthropic_api_in_artifacts ("Claudeception")` | adapted | `provider-bridge.md`, `artifact-and-tooling.md` | Use user-provided providers only; never assume hidden Anthropic credentials. |
 | `citation_instructions` | implemented | `currentness-safety.md` | Provide Markdown links and concise source attribution. |
 | `User Context` | implemented | `SKILL.md`, active environment context | Use only current user, workspace, and environment context. |

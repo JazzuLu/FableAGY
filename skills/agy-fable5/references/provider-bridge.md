@@ -24,7 +24,7 @@ litellm --config litellm-fable5.yaml --host 127.0.0.1 --port 4000
 Generate a starter LiteLLM config:
 
 ```bash
-python3 plugins/agy-fable5/skills/agy-fable5/scripts/make_litellm_config.py \
+python3 skills/agy-fable5/scripts/make_litellm_config.py \
   --model claude-fable-5 \
   --alias claude-fable-5 \
   --output litellm-fable5.yaml
@@ -32,7 +32,7 @@ python3 plugins/agy-fable5/skills/agy-fable5/scripts/make_litellm_config.py \
 
 ## Antigravity Config Example
 
-Put provider config in your user-level `~/.codex/config.toml`, not in a project-local config, when it changes authentication or model routing.
+Put provider config in your user-level `~/.antigravity/config.toml`, not in a project-local config, when it changes authentication or model routing.
 
 ```toml
 model_provider = "litellm-fable5"

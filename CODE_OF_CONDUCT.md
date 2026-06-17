@@ -1,6 +1,6 @@
 # Code of Conduct
 
-FableAntigravity aims to be a practical, evidence-driven open source project. Participation should make the project easier to use, review, and maintain.
+FableAGY aims to be a practical, evidence-driven open source project. Participation should make the project easier to use, review, and maintain.
 
 ## Expected Behavior
 
