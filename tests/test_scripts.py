@@ -819,6 +819,224 @@ class ScriptTests(unittest.TestCase):
         self.assertIn('model: "anthropic/claude-test"', plain)
         self.assertEqual(plain, prefixed)
 
+    def test_goal_specific_findings_blocking_non_final_goals(self) -> None:
+        goals_script = SCRIPTS / "agy_goals.py"
+        findings_script = SCRIPTS / "agy_findings.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp)
+            
+            # Helper to run python script
+            def run(script, *args):
+                return subprocess.run(
+                    [sys.executable, str(script)] + list(args),
+                    cwd=cwd,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+
+            # Create plan with 2 goals
+            created = run(
+                goals_script,
+                "create",
+                "--brief",
+                "TwoGoals",
+                "--goal",
+                "step1::First step",
+                "--goal",
+                "step2::Confirm final state",
+            )
+            self.assertEqual(created.returncode, 0)
+            self.assertEqual(run(goals_script, "next").returncode, 0) # G001 in_progress
+
+            # Add finding to G001
+            added1 = run(
+                findings_script,
+                "add",
+                "--title",
+                "Bug in step1",
+                "--evidence",
+                "Some evidence",
+                "--goal",
+                "G001",
+            )
+            self.assertEqual(added1.returncode, 0)
+
+            # Add global finding
+            added2 = run(
+                findings_script,
+                "add",
+                "--title",
+                "Global issue",
+                "--evidence",
+                "Some other evidence",
+                "--goal",
+                "",
+            )
+            self.assertEqual(added2.returncode, 0)
+
+            # Checkpoint G001 to complete should fail due to F001 (associated with G001)
+            blocked = run(
+                goals_script,
+                "checkpoint",
+                "--id",
+                "G001",
+                "--status",
+                "complete",
+                "--evidence",
+                "finished step1",
+            )
+            self.assertNotEqual(blocked.returncode, 0)
+            self.assertIn("G001 requires findings gate", blocked.stderr)
+            self.assertIn("F001", blocked.stderr)
+            # Global finding F002 should NOT be mentioned in the blocker message for G001
+            self.assertNotIn("F002", blocked.stderr)
+
+            # Resolve F001
+            resolved = run(
+                findings_script,
+                "resolve",
+                "--id",
+                "F001",
+                "--evidence",
+                "Fixed bug",
+                "--verify-evidence",
+                "tested",
+            )
+            self.assertEqual(resolved.returncode, 0)
+
+            # Checkpoint G001 to complete should succeed now (global finding F002 does not block G001)
+            complete = run(
+                goals_script,
+                "checkpoint",
+                "--id",
+                "G001",
+                "--status",
+                "complete",
+                "--evidence",
+                "finished step1",
+            )
+            self.assertEqual(complete.returncode, 0)
+
+            # Now G002 is pending, make it next
+            self.assertEqual(run(goals_script, "next").returncode, 0) # G002 in_progress
+
+            # Try to checkpoint G002 (final goal) - it should fail because global finding F002 is still open
+            blocked_final = run(
+                goals_script,
+                "checkpoint",
+                "--id",
+                "G002",
+                "--status",
+                "complete",
+                "--evidence",
+                "final evidence",
+                "--verify-cmd",
+                "smoke",
+                "--verify-evidence",
+                "accepted",
+            )
+            self.assertNotEqual(blocked_final.returncode, 0)
+            self.assertIn("final story requires findings gate", blocked_final.stderr)
+            self.assertIn("F002", blocked_final.stderr)
+
+    def test_prevent_adding_finding_to_completed_goal(self) -> None:
+        goals_script = SCRIPTS / "agy_goals.py"
+        findings_script = SCRIPTS / "agy_findings.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp)
+            
+            def run(script, *args):
+                return subprocess.run(
+                    [sys.executable, str(script)] + list(args),
+                    cwd=cwd,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+
+            created = run(
+                goals_script,
+                "create",
+                "--brief",
+                "Smoke",
+                "--goal",
+                "verify::Confirm final state",
+            )
+            self.assertEqual(created.returncode, 0)
+            self.assertEqual(run(goals_script, "next").returncode, 0)
+            
+            # Mark complete
+            self.assertEqual(
+                run(
+                    goals_script,
+                    "checkpoint",
+                    "--id",
+                    "G001",
+                    "--status",
+                    "complete",
+                    "--evidence",
+                    "done",
+                    "--verify-cmd",
+                    "smoke",
+                    "--verify-evidence",
+                    "accepted",
+                ).returncode,
+                0,
+            )
+
+            # Try to add finding to G001
+            added = run(
+                findings_script,
+                "add",
+                "--title",
+                "Late finding",
+                "--evidence",
+                "Should not be allowed",
+                "--goal",
+                "G001",
+            )
+            self.assertNotEqual(added.returncode, 0)
+            self.assertIn("goal G001 is already complete. Reopen it before adding findings", added.stderr)
+
+    def test_low_severity_warning_only_gate(self) -> None:
+        findings_script = SCRIPTS / "agy_findings.py"
+        with tempfile.TemporaryDirectory() as tmp:
+            cwd = Path(tmp)
+            
+            def run(script, *args):
+                return subprocess.run(
+                    [sys.executable, str(script)] + list(args),
+                    cwd=cwd,
+                    text=True,
+                    capture_output=True,
+                    check=False,
+                )
+
+            # Add low severity finding
+            added1 = run(
+                findings_script,
+                "add",
+                "--title",
+                "Typo in comment",
+                "--evidence",
+                "Low severity issue",
+                "--severity",
+                "low",
+            )
+            self.assertEqual(added1.returncode, 0)
+
+            # Default gate check should pass (low severity is warning-only)
+            gate = run(findings_script, "gate")
+            self.assertEqual(gate.returncode, 0)
+            self.assertIn("warnings; 1 non-blocking findings remain", gate.stdout)
+            self.assertIn("findings gate passed", gate.stdout)
+
+            # Strict gate check should fail
+            strict_gate = run(findings_script, "gate", "--strict")
+            self.assertNotEqual(strict_gate.returncode, 0)
+            self.assertIn("findings gate failed; 1 blocking findings remain", strict_gate.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()

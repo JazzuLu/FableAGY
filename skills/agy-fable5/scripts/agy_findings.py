@@ -5,8 +5,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -38,7 +40,16 @@ def read_json(path: Path, label: str) -> dict[str, Any]:
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
     STATE_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    fd, temp_path = tempfile.mkstemp(dir=STATE_DIR, prefix=path.name + ".tmp")
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            json.dump(data, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+        os.replace(temp_path, path)
+    except Exception as exc:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+        raise exc
 
 
 def append_event(event: str, **fields: Any) -> None:
@@ -122,9 +133,17 @@ def format_finding(finding: dict[str, Any]) -> str:
 def cmd_add(args: argparse.Namespace) -> None:
     data = load_findings()
     finding_id = next_finding_id(data["findings"])
-    goal = args.goal.strip() or active_goal_id()
+    goal = args.goal.strip() if args.goal is not None else active_goal_id()
     title = require_text(args.title, "--title")
     evidence = require_text(args.evidence, "--evidence")
+
+    # Validate that target goal is not complete
+    goals_data = load_goals()
+    if goals_data and goal:
+        target_goal = next((g for g in goals_data.get("goals", []) if g.get("id") == goal), None)
+        if target_goal and target_goal.get("status") == "complete":
+            sys.exit(f"agy-fable5: goal {goal} is already complete. Reopen it before adding findings.")
+
     finding = {
         "id": finding_id,
         "goal": goal,
@@ -272,13 +291,26 @@ def cmd_reopen(args: argparse.Namespace) -> None:
 def cmd_gate(args: argparse.Namespace) -> None:
     data = load_findings()
     blocking_statuses = OPEN_STATUSES if args.allow_blocked else BLOCKING_STATUSES
-    blockers = [
-        finding
-        for finding in data["findings"]
-        if finding.get("status") in blocking_statuses
-        and (not args.goal or finding.get("goal") == args.goal)
-    ]
+    blocking_severities = {"low", "medium", "high", "critical"} if args.strict else {"medium", "high", "critical"}
+    
+    blockers = []
+    warnings = []
+    for finding in data["findings"]:
+        if finding.get("status") in blocking_statuses and (not args.goal or finding.get("goal") == args.goal):
+            sev = finding.get("severity", "medium").lower()
+            if sev in blocking_severities:
+                blockers.append(finding)
+            else:
+                warnings.append(finding)
+                
     blockers = sort_findings(blockers)
+    warnings = sort_findings(warnings)
+    
+    if warnings:
+        print(f"agy-fable5: warnings; {len(warnings)} non-blocking findings remain:")
+        for finding in warnings:
+            print(f"  [warning] {format_finding(finding)}")
+            
     if blockers:
         print(f"agy-fable5: findings gate failed; {len(blockers)} blocking findings remain")
         for finding in blockers:
@@ -314,7 +346,7 @@ def build_parser() -> argparse.ArgumentParser:
         choices=["main", "subagent", "test", "user", "review", "command"],
         default="main",
     )
-    add.add_argument("--goal", default="")
+    add.add_argument("--goal", default=None)
     add.add_argument("--location", default="")
 
     list_cmd = sub.add_parser("list")
@@ -345,6 +377,7 @@ def build_parser() -> argparse.ArgumentParser:
     gate = sub.add_parser("gate")
     gate.add_argument("--goal", default="")
     gate.add_argument("--allow-blocked", action="store_true")
+    gate.add_argument("--strict", action="store_true", help="Fail gate even on low severity findings.")
 
     sub.add_parser("status")
     return parser

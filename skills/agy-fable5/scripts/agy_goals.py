@@ -5,7 +5,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -17,6 +19,7 @@ LEDGER_FILE = STATE_DIR / "ledger.jsonl"
 OPEN_STATUSES = {"pending", "in_progress"}
 INCOMPLETE_TERMINAL_STATUSES = {"failed", "blocked"}
 BLOCKING_FINDING_STATUSES = {"open", "blocked"}
+BLOCKING_SEVERITIES = {"medium", "high", "critical"}
 
 
 def now() -> str:
@@ -39,7 +42,16 @@ def read_json(path: Path, label: str) -> dict[str, Any]:
 
 def write_json(path: Path, data: dict[str, Any]) -> None:
     STATE_DIR.mkdir(exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    fd, temp_path = tempfile.mkstemp(dir=STATE_DIR, prefix=path.name + ".tmp")
+    try:
+        with os.fdopen(fd, 'w', encoding='utf-8') as handle:
+            json.dump(data, handle, ensure_ascii=False, indent=2)
+            handle.write("\n")
+        os.replace(temp_path, path)
+    except Exception as exc:
+        if os.path.exists(temp_path):
+            os.unlink(temp_path)
+        raise exc
 
 
 def append_event(event: str, **fields: Any) -> None:
@@ -98,7 +110,7 @@ def archive_findings_for_force() -> None:
     )
 
 
-def blocking_findings() -> list[dict[str, Any]]:
+def blocking_findings(goal_id: str | None = None) -> list[dict[str, Any]]:
     if not FINDINGS_FILE.exists():
         return []
     data = read_json(FINDINGS_FILE, "findings ledger")
@@ -106,6 +118,8 @@ def blocking_findings() -> list[dict[str, Any]]:
         finding
         for finding in data.get("findings", [])
         if finding.get("status") in BLOCKING_FINDING_STATUSES
+        and finding.get("severity", "medium").lower() in BLOCKING_SEVERITIES
+        and (goal_id is None or finding.get("goal") == goal_id)
     ]
 
 
@@ -182,15 +196,25 @@ def cmd_checkpoint(args: argparse.Namespace) -> None:
     if args.status == "complete":
         if not evidence:
             sys.exit("agy-fable5: complete checkpoints require non-empty --evidence.")
-        if goal["id"] == plan["goals"][-1]["id"] and not (verify_cmd and verify_evidence):
-            sys.exit("agy-fable5: final story requires --verify-cmd and --verify-evidence.")
-        if goal["id"] == plan["goals"][-1]["id"]:
+        
+        is_final = goal["id"] == plan["goals"][-1]["id"]
+        if is_final:
+            if not (verify_cmd and verify_evidence):
+                sys.exit("agy-fable5: final story requires --verify-cmd and --verify-evidence.")
             findings = blocking_findings()
             if findings:
                 ids = ", ".join(str(finding.get("id", "?")) for finding in findings)
                 sys.exit(
                     "agy-fable5: final story requires findings gate; "
                     f"{len(findings)} blocking findings remain ({ids})."
+                )
+        else:
+            goal_findings = blocking_findings(goal_id=goal["id"])
+            if goal_findings:
+                ids = ", ".join(str(finding.get("id", "?")) for finding in goal_findings)
+                sys.exit(
+                    f"agy-fable5: goal {goal['id']} requires findings gate; "
+                    f"{len(goal_findings)} blocking findings remain for this goal ({ids})."
                 )
 
     goal["status"] = args.status
