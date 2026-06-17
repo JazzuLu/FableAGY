@@ -1,5 +1,5 @@
 <div align="center">
-  <img width="280" height="280" alt="FableAGY" src="https://github.com/user-attachments/assets/7dd154af-f885-49ca-8d94-33756e340920" />
+  <img width="280" height="280" alt="FableAGY" src="assets/logo.jpg" />
 
   <h1>FableAGY</h1>
 
